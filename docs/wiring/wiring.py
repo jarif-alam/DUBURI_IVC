@@ -9,6 +9,7 @@ Writes (next to this file):
     rx_wiring.svg / .png        receiver node (PC 2 side), AIR mode
     system_overview.svg / .png  the whole link
     tx_water_wiring.svg / .png  transmitter, underwater (WATER mode): XH-M542 + exciter tube
+    tx_water_notrim_wiring.svg / .png  same, without the RV1 trimmer (XH-M542 VOL knob = volume)
     rx_water_wiring.svg / .png  receiver, underwater (WATER mode): piezo hydrophone + LM358
     placement.md                part-by-part hole list + wire list
 
@@ -1484,15 +1485,30 @@ TXW_NETS = [
     {"XH.OUT−", "EXC.−"},
 ]
 
+# Same, without the RV1 trimmer: C2 feeds the XH-M542 directly, its VOL knob is the volume.
+TXN_PARTS = TX_PARTS[:3]          # R1, C1, C2
+TXN_WIRES = [w if w[0] != "XH.IN+" else ("XH.IN+", "a12", "yellow", "C2 output to amp input +")
+             for w in TXW_WIRES if w[0] != "a14"]
+TXN_NETS = [
+    {"ESP32.D25", "R1.1"},
+    {"R1.2", "C1.1", "C2.1"},
+    {"C2.2", "XH.IN+"},
+    {"ESP32.GND_R", "C1.2", "XH.IN−", "XH.VCC−", "DC12.−"},
+    {"XH.VCC+", "DC12.+"},
+    {"XH.OUT+", "EXC.+"},
+    {"XH.OUT−", "EXC.−"},
+]
 
-def build_tx_water():
+
+def build_tx_water(notrim=False):
     s = Svg(*CANVAS)
     bb = Breadboard(BBX, BBY)
     bb.draw(s)
-    title(s, "DUBURI text modem — TRANSMITTER, underwater (WATER mode)",
-          "ESP32 → RC filter + volume → XH-M542 (TPA3116D2) amplifier → exciter glued to an acrylic window "
+    title(s, "DUBURI text modem — TRANSMITTER, underwater (WATER mode)" + (", no trimmer" if notrim else ""),
+          "ESP32 → RC filter" + ("" if notrim else " + volume") + " → XH-M542 (TPA3116D2) amplifier"
+          + (" (its VOL knob = volume)" if notrim else "") + " → exciter glued to an acrylic window "
           "in a sealed PVC tube.")
-    info = draw_board_parts(s, bb, TXW_PARTS)
+    info = draw_board_parts(s, bb, TXN_PARTS if notrim else TXW_PARTS)
     H = lambda h: bb.xy(h)
 
     e = esp32(s, 70, BBY, highlight=("D25", "GND"))
@@ -1506,8 +1522,9 @@ def build_tx_water():
     a4, t2 = H("a4"), H("TR2-2")
     draw_wire(s, orth(e["D25"], [("h", 46), ("v", 262), ("h", a4[0])], a4), "orange")
     draw_wire(s, orth(e["GND_R"], [("h", 405), ("v", t2[1])], t2), "black")
-    draw_wire(s, [H("a14"), H("TR2-14")], "black")
-    draw_wire(s, [xh["IN+"], H("a13")], "yellow")
+    if not notrim:
+        draw_wire(s, [H("a14"), H("TR2-14")], "black")
+    draw_wire(s, [xh["IN+"], H("a12" if notrim else "a13")], "yellow")
     draw_wire(s, [xh["IN−"], H("TR2-15")], "black")
     # power: adapter -> VCC, VCC- -> breadboard ground
     vp, vm = xh["VCC+"], xh["VCC−"]
@@ -1536,10 +1553,11 @@ def build_tx_water():
     c2 = info["C2"]
     tag(s, bb.cx(16) + 6, bb.rowy("g") - 4, [("C2  1 µF",), ("ceramic, marked 105", "#57606a")],
         (c2[0] + 4, c2[1] + 9))
-    rv = info["RV1"]
-    tag(s, bb.cx(22) + 10, bb.rowy("i") + 4, [("RV1  10 kΩ trimmer = volume",),
-                                              ("pins d12 · d13 (wiper) · d14", "#57606a")],
-        ((rv[0] + rv[2]) / 2 + 20, rv[3]))
+    if not notrim:
+        rv = info["RV1"]
+        tag(s, bb.cx(22) + 10, bb.rowy("i") + 4, [("RV1  10 kΩ trimmer = volume",),
+                                                  ("pins d12 · d13 (wiper) · d14", "#57606a")],
+            ((rv[0] + rv[2]) / 2 + 20, rv[3]))
     gnd = "top − rail = GND"
     s.text("labels", bb.cx(28), bb.rowy("TR1") - 19, gnd, 10, "#2f62c9", "end", "bold")
     s.text("labels", bb.cx(28) - len(gnd) * 6.3 - 18, bb.rowy("TR1") - 19, "top + rail: not used", 10,
@@ -1567,15 +1585,18 @@ def build_tx_water():
     s.rect("labels", 440, 724, 724, 96, "#fff1f0", "#e5534b", 1.6, rx=8)
     s.text("labels", 458, 752, "OUT terminals: never connect either to GND (bridged output).", 14, "#c62828",
            "start", "bold")
-    s.text("labels", 458, 778, "Start with RV1 and the board's VOL knob fully down,", 12.5, "#8a1c1c", "start")
-    s.text("labels", 458, 798, "then raise them until the receiver shows clean tones.", 12.5, "#8a1c1c", "start")
+    s.text("labels", 458, 778, "Start with " + ("" if notrim else "RV1 and ") + "the board's VOL knob fully down,",
+           12.5, "#8a1c1c", "start")
+    s.text("labels", 458, 798, "then raise " + ("it" if notrim else "them") + " until the receiver shows clean tones.",
+           12.5, "#8a1c1c", "start")
     note_box(s, 440, 836, 724, "How it is powered", [
         "• ESP32: USB cable from PC 1.  XH-M542: 12 V 3 A adapter into VCC + / −.",
         "• Grounds are joined: VCC − → breadboard − rail, IN − → − rail, ESP32 GND → − rail.",
         "• The breadboard + rail is not used. Never feed 12 V into the ESP32 or the breadboard.",
-        "• Same breadboard parts and holes as the AIR transmitter; only the amplifier changes.",
+        ("• No trimmer: the XH-M542 VOL knob is the only volume control." if notrim else
+         "• Same breadboard parts and holes as the AIR transmitter; only the amplifier changes."),
     ], size=11.5, lh=20)
-    note_box(s, 1196, 584, 562, "Parts and holes (transmitter, WATER)", [
+    rows = [
         ["ESP32 DevKit V1 (30 pin)", "USB cable to PC 1"],
         ["R1  4.7 kΩ", "c4 ↔ c8"],
         ["C1  3.3 nF  (332)", "a8 ↔ top − rail"],
@@ -1589,7 +1610,12 @@ def build_tx_water():
         ["OUT + / −", "2-core cable → exciter"],
         ["ESP32 D25  (orange)", "→ a4"],
         ["ESP32 GND  (black)", "→ top − rail, col 2"],
-    ], size=11, lh=19, col2=190)
+    ]
+    if notrim:
+        rows = [r for r in rows if not r[0].startswith(("RV1", "jumper"))]
+        rows = [["XH-M542  IN+  (yellow)", "← a12"] if r[0].startswith("XH-M542  IN+") else r for r in rows]
+    note_box(s, 1196, 584, 562, "Parts and holes (transmitter, WATER" + (", no trimmer)" if notrim else ")"),
+             rows, size=11, lh=19, col2=190)
 
     port = laptop(s, 40, 838, "file:///.../pc/sender.html",
                   [("DUBURI Sender", 13, "#1f2328", "bold"),
@@ -2625,6 +2651,7 @@ def main():
     check(TX_PARTS, TX_WIRES, tx_off, TX_NETS, "transmitter")
     check(RX_PARTS, RX_WIRES, rx_off, RX_NETS, "receiver")
     check(TXW_PARTS, TXW_WIRES, TXW_OFF, TXW_NETS, "transmitter WATER", multi=TXW_MULTI)
+    check(TXN_PARTS, TXN_WIRES, TXW_OFF, TXN_NETS, "transmitter WATER, no trimmer", multi=TXW_MULTI)
     check_rail_830()
     check(RXW_PARTS, RXW_WIRES, RXW_OFF, RXW_NETS, "receiver WATER", board=board_830())
     check(RXM_PARTS, RXM_WIRES, RXM_OFF, RXM_NETS, "receiver WATER (MAX9814)")
@@ -2634,7 +2661,8 @@ def main():
     jobs = []
     for name, builder in (("tx_wiring", build_tx), ("rx_wiring", build_rx),
                           ("system_overview", build_overview),
-                          ("tx_water_wiring", build_tx_water), ("rx_water_wiring", build_rx_water),
+                          ("tx_water_wiring", build_tx_water),
+                          ("tx_water_notrim_wiring", lambda: build_tx_water(notrim=True)), ("rx_water_wiring", build_rx_water),
                           ("rx_water_max9814_wiring", build_rx_water_max9814),
                           ("rx_vbsp06_wiring", build_rx_vbsp06),
                           ("rx_vbsp06_lm386_wiring", build_rx_vbsp06_lm386)):
