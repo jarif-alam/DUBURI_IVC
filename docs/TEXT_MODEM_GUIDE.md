@@ -390,6 +390,43 @@ fail করে (তখন পানির noise-ই সীমা); একদম 
 6. Thruster চালিয়ে আবার দেখো। q অনেক নামলে hydrophone thruster আর amp-এর তার থেকে দূরে, নরম রাবারে লাগাও।
 7. লম্বা message-এর পর exciter-এর গরম মাপো (মূল গাইড 7.6-এর resistance পদ্ধতি)। WATER-এ heat guard 50 %।
 
+### 9.7 নতুন circuit: trimmer ছাড়া sender, VB-SP06 + LM386 receiver
+
+**Sender, trimmer ছাড়া:** [`wiring/tx_water_notrim_wiring.png`](wiring/tx_water_notrim_wiring.png)।
+9.2-এর sender থেকে RV1 আর a14 jumper বাদ। XH-M542-এর হলুদ IN+ তার যায় `a12`-তে (C2-এর পায়ে)।
+Volume শুধু XH-M542-এর VOL knob দিয়ে: শূন্য থেকে শুরু করে receiver-এ SNR 15–20 dB পর্যন্ত বাড়াও, তার বেশি না
+(বেশি জোরে amplifier clip করে, তখন ভুল বাড়ে)।
+
+**Receiver, VB-SP06 CCTV mic + LM386:** [`wiring/rx_vbsp06_lm386_wiring.png`](wiring/rx_vbsp06_lm386_wiring.png)।
+
+| ধাপ | জিনিস | কেন |
+|---|---|---|
+| 1 | VB-SP06 mic (12 V) | ভেতরে নিজের preamp আছে |
+| 2 | 22 nF capacitor, mic আর LM386-এর মাঝে | ~700 Hz-এর নিচের hum (pump, পানির প্রবাহ) কেটে দেয়, যাতে LM386 saturate না হয় |
+| 3 | LM386 module (x200, 12 V) | Signal বাড়ায়। Volume pot প্রায় শূন্যে রেখে শুরু করো |
+| 4 | 1 µF / 22 kΩ / 15 kΩ / 10 kΩ / 3.3 nF | Signal ~4.7 ভাগ করে, ~1.3 V-এর চারপাশে বসায় (ESP32 ADC-র জন্য নিরাপদ), উঁচু noise কাটে |
+| 5 | ESP32 D34 | ADC |
+| Power | Battery → LM2596 buck (**আগে multimeter-এ 12.0 V করো**) → mic আর LM386 | 12 V কখনো ESP32 বা breadboard-এ যাবে না |
+
+LM386-এর volume ঠিক করতে: সুর বাজাও, receiver-এ `stats` লেখো। `LEVEL rms` 50–300 আর `min > 100`, `max < 3900` হলে ঠিক আছে।
+
+### 9.8 LOW mode আর Channel test
+
+পানির নিচে অনেক mic (VB-SP06-এর মতো) উঁচু সুর (5–8 kHz) ভালো শোনে না। তখন **LOW mode** (1.5–4.4 kHz) দাও।
+
+1. Receiver page-এ **Channel test → Start** চাপো, 2 সেকেন্ড চুপ থাকো (board noise শিখে নেয়)।
+2. Sender page-এ **Channel test** চাপো। Sender 0.5–9.5 kHz-এর 19টা সুর বাজাবে।
+3. Receiver-এ প্রতিটা frequency-র bar আসবে, আর নিচে লেখা থাকবে **WATER** না **LOW** দেবে।
+4. দুই board-কেই সেই mode-এ দাও।
+
+| Mode | সুর | এক packet | কখন |
+|---|---|---|---|
+| WATER | 3–8.75 kHz | 1.28 s | mic উঁচু সুর ভালো শোনে |
+| LOW | 1.5–4.4 kHz | 2.56 s | mic শুধু নিচু সুর শোনে |
+
+Sender-এ "Repeat each packet" 2× থাকলে প্রতিটা packet দুবার যায়, আর receiver দুটো মিলিয়ে decode করে
+(একটা নষ্ট হলেও আরেকটা দিয়ে বাঁচে)। Link ভালো হলে 1× দিলে দ্বিগুণ দ্রুত।
+
 ---
 
 ## 10. সমস্যা হলে

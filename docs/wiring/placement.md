@@ -230,3 +230,112 @@ and power the module from 3.3 V only.
 | hydrophone cable shield | MAX9814 mic − pad (GND, soldered) | grey | cable shield soldered to the mic − pad (GND) |
 
 Firmware and web pages are unchanged; set both nodes to `mode water`.
+
+---
+
+# Newer circuits
+
+![Transmitter, underwater, no trimmer](tx_water_notrim_wiring.png)
+
+## Transmitter node, underwater, no trimmer (PC 1)
+
+The underwater transmitter with the RV1 trimmer and its a14 jumper left out. C2 feeds
+the XH-M542 directly (`a12`); the XH-M542 VOL knob is the only volume control. Start
+with VOL fully down and raise it until the receiver shows SNR 15–20 dB.
+
+| Part | Value / marking | Holes |
+|---|---|---|
+| R1 | 4.7 kΩ (yellow-violet-red-gold) | `c4` ↔ `c8` |
+| C1 | 3.3 nF ceramic, marked `332` | `a8` ↔ top − rail col 8 (`TR2-8`) |
+| C2 | 1 µF ceramic, marked `105` | `b8` ↔ `b12` |
+| XH-M542 board | TPA3116D2 mono amplifier; its VOL knob is the volume | off the board (see wires) |
+| 12 V 3 A adapter + DC-jack-to-screw-terminal |  | `+` → XH-M542 VCC +, `−` → VCC − |
+| Exciter tube | same as above | 2-core round cable from XH-M542 OUT + / − |
+
+### Wires
+
+| From | To | Colour | What it is |
+|---|---|---|---|
+| ESP32 D25 | `a4` | orange | tone signal |
+| ESP32 GND (right side, 2nd from bottom) | top − rail col 2 (`TR2-2`) | black | common ground |
+| XH-M542 IN+ | `a12` | yellow | C2 output to amp input + |
+| XH-M542 IN− | top − rail col 15 (`TR2-15`) | black | amp input − to ground |
+| 12 V DC terminal + | XH-M542 VCC+ | red | 12 V adapter + to amp VCC + |
+| 12 V DC terminal − | XH-M542 VCC− | black | 12 V adapter − to amp VCC − |
+| XH-M542 VCC− | top − rail col 29 (`TR2-29`) | black | amp ground to breadboard − rail (same screw as the adapter −) |
+| XH-M542 OUT+ | exciter + | red | 2-core cable, core 1 to exciter |
+| XH-M542 OUT− | exciter − | black | 2-core cable, core 2 to exciter |
+
+![Receiver, VB-SP06 mic + LM386](rx_vbsp06_lm386_wiring.png)
+
+## Receiver node: VB-SP06 mic + LM386 (PC 2)
+
+VB-SP06 (12 V) → 22 nF high-pass → LM386 module (x200, 12 V) → 1 µF / 22 kΩ / 15 kΩ /
+10 kΩ / 3.3 nF network (≈1.3 V centre, ÷4.7) → ESP32 D34. 12 V comes from the battery
+through the LM2596 buck and goes only to the mic and the LM386, never to the ESP32 or
+the breadboard rails.
+
+| Part | Value / marking | Holes |
+|---|---|---|
+| C1 | 1 µF ceramic, marked `105` | `b10` ↔ `b14` |
+| R1 | 22 kΩ (red-red-orange-gold) | `c14` ↔ `c20` |
+| C2 | 3.3 nF ceramic, marked `332` | `a20` ↔ top − rail col 21 (`TR2-21`) |
+| R2 | 15 kΩ (brown-green-orange-gold) | `i20` ↔ bottom + rail col 26 (`BR2-26`) |
+| R3 | 10 kΩ (brown-black-orange-gold) | `j20` ↔ bottom − rail col 23 (`BR1-23`) |
+| C0  22 nF | high-pass in the mic → LM386 lead (stops hum) | off the board, in series |
+| LM386 module | x200, powered from the buck (12 V) | IN ← C0, OUT → `a10` |
+| VB-SP06 mic | CCTV mic, 12 V | OUT → C0, GND → LM386 GND |
+| LM2596 buck | set to 12.0 V before connecting anything | OUT+ → mic 12 V and LM386 VCC |
+
+### Wires
+
+| From | To | Colour | What it is |
+|---|---|---|---|
+| VB-SP06 mic OUT | C0 22 nF leg 1 | yellow | mic audio into the 22 nF high-pass |
+| C0 22 nF leg 2 | LM386 module IN | yellow | high-passed audio to the LM386 input (volume pot) |
+| VB-SP06 mic GND | LM386 module GND1 | black | mic ground at the LM386 module |
+| LM386 module GND2 | top − rail col 4 (`TR2-4`) | black | LM386 ground to the top − rail |
+| VB-SP06 mic 12V | LM2596 buck OUT+ | red | 12 V for the mic (never on the breadboard) |
+| LM386 module VCC | LM2596 buck OUT+ | red | 12 V for the LM386 module (4-12 V) |
+| LM386 module OUT | `a10` | white | amplified audio to the input network |
+| LM2596 buck OUT− | top − rail col 26 (`TR2-26`) | black | buck ground = common ground |
+| battery + | LM2596 buck IN+ | red | battery + into the buck |
+| battery − | LM2596 buck IN− | black | battery − into the buck |
+| ESP32 3V3 | bottom + rail col 2 (`BR2-2`) | red | 3.3 V to the bottom + rail |
+| ESP32 GND (right side, 2nd from bottom) | bottom − rail col 2 (`BR1-2`) | black | ground to the bottom − rail |
+| bottom − rail col 3 (`BR1-3`) | top − rail col 3 (`TR2-3`) | black | joins the top and bottom − rails |
+| `e20` | `f20` | orange | ADC node, top half to bottom half |
+| `g20` | ESP32 D34 (GPIO34) | green | to ADC GPIO34 |
+
+![Receiver, VB-SP06 mic only](rx_vbsp06_wiring.png)
+
+## Receiver node: VB-SP06 mic only (PC 2)
+
+Same breadboard network, without the LM386: enough in air, too weak for long range
+underwater.
+
+| Part | Value / marking | Holes |
+|---|---|---|
+| C1 | 1 µF ceramic, marked `105` | `b10` ↔ `b14` |
+| R1 | 22 kΩ (red-red-orange-gold) | `c14` ↔ `c20` |
+| C2 | 3.3 nF ceramic, marked `332` | `a20` ↔ top − rail col 21 (`TR2-21`) |
+| R2 | 15 kΩ (brown-green-orange-gold) | `i20` ↔ bottom + rail col 26 (`BR2-26`) |
+| R3 | 10 kΩ (brown-black-orange-gold) | `j20` ↔ bottom − rail col 23 (`BR1-23`) |
+| VB-SP06 mic | CCTV mic with built-in preamp, 12 V | OUT → `a10`, GND → top − rail |
+| LM2596 buck | set to 12.0 V before connecting anything | IN from the battery, OUT+ → mic 12 V |
+
+### Wires
+
+| From | To | Colour | What it is |
+|---|---|---|---|
+| VB-SP06 mic OUT | `a10` | yellow | mic audio out |
+| VB-SP06 mic GND | top − rail col 11 (`TR2-11`) | black | mic ground |
+| VB-SP06 mic 12V | LM2596 buck OUT+ | red | 12 V for the mic (never on the breadboard) |
+| LM2596 buck OUT− | top − rail col 26 (`TR2-26`) | black | buck ground = common ground |
+| battery + | LM2596 buck IN+ | red | battery + into the buck |
+| battery − | LM2596 buck IN− | black | battery − into the buck |
+| ESP32 3V3 | bottom + rail col 2 (`BR2-2`) | red | 3.3 V to the bottom + rail |
+| ESP32 GND (right side, 2nd from bottom) | bottom − rail col 2 (`BR1-2`) | black | ground to the bottom − rail |
+| bottom − rail col 3 (`BR1-3`) | top − rail col 3 (`TR2-3`) | black | joins the top and bottom − rails |
+| `e20` | `f20` | orange | ADC node, top half to bottom half |
+| `g20` | ESP32 D34 (GPIO34) | green | to ADC GPIO34 |

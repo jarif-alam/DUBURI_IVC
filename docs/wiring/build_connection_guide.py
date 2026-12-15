@@ -24,13 +24,42 @@ OUT = os.path.join(HERE, "..", "connection_guide.html")
 # ---------------------------------------------------------------- nodes
 # prefix = the *_PARTS / *_WIRES / *_NETS names in wiring.py
 NODES = [
+    dict(key="txn", prefixes=("TXN",), svg="tx_water_notrim_wiring.svg",
+         title="Underwater transmitter (no trimmer)", mode="WATER",
+         intro="Fewest parts: ESP32 → RC filter → XH-M542 amplifier (12 V) → exciter in the PVC tube. "
+               "No RV1 trimmer: the XH-M542 VOL knob is the only volume control.",
+         safety=["Power the XH-M542 at 12 V only (about 15 W into the 4 Ω exciter). Never a 4S battery directly or 24 V.",
+                 "The two OUT terminals both carry signal: never connect either one to GND.",
+                 "Before the first power-on turn the board's VOL knob fully down; raise it until the receiver shows "
+                 "SNR 15–20 dB, no more (too loud = clipping = errors).",
+                 "Connect the exciter first, then the input, power last. A small pop at switch-on is normal."]),
     dict(key="txw", prefixes=("TXW", "TX_WATER", "TXWATER"), svg="tx_water_wiring.svg",
-         title="Underwater transmitter", mode="WATER",
+         title="Underwater transmitter (with RV1 trimmer)", mode="WATER",
          intro="ESP32 → RC filter + volume → XH-M542 amplifier (12 V) → exciter glued inside a waterproof PVC tube window.",
          safety=["Power the XH-M542 at 12 V only (about 15 W into the 4 Ω exciter). Never a 4S battery directly or 24 V.",
                  "The two OUT terminals both carry signal: never connect either one to GND.",
                  "Before the first power-on turn RV1 and the board's VOL knob fully down.",
                  "Connect the exciter first, then the input, power last. A small pop at switch-on is normal."]),
+    dict(key="rxl", prefixes=("RXL",), svg="rx_vbsp06_lm386_wiring.svg",
+         title="Receiver: VB-SP06 mic + LM386", mode="WATER / LOW / AIR",
+         intro="VB-SP06 CCTV mic (12 V) → 22 nF high-pass (stops hum) → LM386 module (x200, 12 V) → "
+               "1 µF / 22 kΩ / 15 kΩ / 10 kΩ / 3.3 nF network (≈1.3 V centre) → ESP32 D34. "
+               "12 V comes from a battery through an LM2596 buck.",
+         prep=["Set the LM2596 buck output to 12.0 V with a multimeter BEFORE connecting the mic or the LM386.",
+               "Solder or twist the 22 nF capacitor (C0) in series between the mic OUT and the LM386 IN."],
+         safety=["12 V goes only to the mic and the LM386 module, never to the ESP32 or the breadboard rails.",
+                 "Start with the LM386 volume pot almost at minimum. Raise it while a tone plays until stats shows "
+                 "LEVEL rms 50–300, min > 100, max < 3900 (never clip).",
+                 "LM386 board pin order differs between makers: follow the printed labels.",
+                 "Underwater: run the Channel test on the receiver page, then pick WATER or LOW mode."],
+         module_roles={"C0": "22 nF capacitor in the mic → LM386 lead (off the breadboard)"}),
+    dict(key="rxv", prefixes=("RXV",), svg="rx_vbsp06_wiring.svg",
+         title="Receiver: VB-SP06 mic only", mode="AIR / short range",
+         intro="VB-SP06 CCTV mic (12 V, built-in preamp) → 1 µF / 22 kΩ / 15 kΩ / 10 kΩ / 3.3 nF network → ESP32 D34. "
+               "No extra amplifier: fine in air; underwater use the LM386 version.",
+         prep=["Set the LM2596 buck output to 12.0 V with a multimeter BEFORE connecting the mic."],
+         safety=["12 V goes only to the mic, never to the ESP32 or the breadboard rails.",
+                 "If the signal is too weak (stats LEVEL rms < 20), add the LM386 (see the LM386 tab)."]),
     dict(key="rxw", prefixes=("RXW", "RX_WATER", "RXWATER"), svg="rx_water_wiring.svg",
          title="Underwater receiver (LM358)", mode="WATER",
          intro="Piezo hydrophone → two-stage LM358 preamp (gain 30–63 dB, band ≈1.5–10 kHz) → RC filter → ESP32 D34.",
@@ -167,6 +196,17 @@ def module_name(ref, pins):
     p = {x.split(".", 1)[1].replace("−", "-") for x in pins}
     if ref == "ESP32":
         return "ESP32 DevKit V1"
+    u0 = ref.upper()
+    if u0 == "MIC" and "12V" in p:
+        return "VB-SP06 CCTV microphone (12 V)"
+    if u0 == "LM":
+        return "LM386 amplifier module (x200)"
+    if u0 == "BUCK":
+        return "LM2596 buck converter (set to 12 V)"
+    if u0 == "BAT":
+        return "Battery pack"
+    if u0 == "C0":
+        return "C0  22 nF capacitor (high-pass)"
     if {"L+", "L-"} & p or "+5V" in p:
         return "PAM8403 amplifier (5 V)"
     if {"IN+", "IN-", "VCC+", "VCC-"} & p or ref.upper().startswith(("XH", "TPA")):
@@ -190,11 +230,11 @@ def module_name(ref, pins):
 
 
 def pin_name(pid, mods):
-    if pid in PIN_NAMES and not pid.startswith("AMP."):
-        return PIN_NAMES[pid]
     ref, pin = pid.split(".", 1)
     mname = module_name(ref, mods.get(ref, {pid}))
-    if mname.startswith("PAM8403") and pid in PIN_NAMES:
+    # a fixed name only when it is about the same module (MIC.OUT is a MAX9814 pin in one node,
+    # a VB-SP06 pin in another; AMP.* is a PAM8403 only when the pins say so)
+    if pid in PIN_NAMES and PIN_NAMES[pid].split()[0].lower() in mname.lower():
         return PIN_NAMES[pid]
     short = mname.split(" (")[0]
     return f"{short} {pin}"

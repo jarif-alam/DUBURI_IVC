@@ -2396,10 +2396,12 @@ def build_rx_vbsp06_lm386():
 # ===========================================================================
 # Placement table (markdown)
 # ===========================================================================
-def pretty(p):
-    names = {"ESP32.GND_R": "ESP32 GND (right side, 2nd from bottom)", "ESP32.D25": "ESP32 D25",
+def pretty(p, mic="MAX9814 "):
+    names = {"MIC.": mic, "LM.": "LM386 module ", "BUCK.": "LM2596 buck ", "BAT.": "battery ",
+             "C0.": "C0 22 nF leg ",
+             "ESP32.GND_R": "ESP32 GND (right side, 2nd from bottom)", "ESP32.D25": "ESP32 D25",
              "ESP32.D34": "ESP32 D34 (GPIO34)", "ESP32.3V3": "ESP32 3V3", "AMP.": "PAM8403 ",
-             "MIC.": "MAX9814 ", "DC.": "DC terminal ", "SPK.": "speaker ",
+             "DC.": "DC terminal ", "SPK.": "speaker ",
              "ESP32.GND_L": "ESP32 GND (left side, 2nd from bottom)", "ESP32.VIN": "ESP32 VIN",
              "XH.": "XH-M542 ", "DC12.": "12 V DC terminal ", "EXC.": "exciter ",
              "HYD.HOT": "hydrophone cable core", "HYD.SHIELD": "hydrophone cable shield",
@@ -2416,10 +2418,10 @@ def pretty(p):
     return f"`{p}`"
 
 
-def wire_md(wires):
+def wire_md(wires, mic="MAX9814 "):
     out = ["| From | To | Colour | What it is |", "|---|---|---|---|"]
     for a, b, col, desc in wires:
-        out.append(f"| {pretty(a)} | {pretty(b)} | {col} | {desc} |")
+        out.append(f"| {pretty(a, mic)} | {pretty(b, mic)} | {col} | {desc} |")
     return "\n".join(out)
 
 
@@ -2540,6 +2542,72 @@ and power the module from 3.3 V only.
 {wire_md(RXM_WIRES)}
 
 Firmware and web pages are unchanged; set both nodes to `mode water`.
+"""
+
+
+def placement_extra_md():
+    """Newer nodes: no-trimmer transmitter, VB-SP06 receivers."""
+    txn = parts_md(TXN_PARTS, [
+        ("XH-M542 board", "TPA3116D2 mono amplifier; its VOL knob is the volume", "off the board (see wires)"),
+        ("12 V 3 A adapter + DC-jack-to-screw-terminal", "", "`+` → XH-M542 VCC +, `−` → VCC −"),
+        ("Exciter tube", "same as above", "2-core round cable from XH-M542 OUT + / −"),
+    ])
+    rxv = parts_md(RXV_PARTS, [
+        ("VB-SP06 mic", "CCTV mic with built-in preamp, 12 V", "OUT → `a10`, GND → top − rail"),
+        ("LM2596 buck", "set to 12.0 V before connecting anything", "IN from the battery, OUT+ → mic 12 V"),
+    ])
+    rxl = parts_md(RXL_PARTS, [
+        ("C0  22 nF", "high-pass in the mic → LM386 lead (stops hum)", "off the board, in series"),
+        ("LM386 module", "x200, powered from the buck (12 V)", "IN ← C0, OUT → `a10`"),
+        ("VB-SP06 mic", "CCTV mic, 12 V", "OUT → C0, GND → LM386 GND"),
+        ("LM2596 buck", "set to 12.0 V before connecting anything", "OUT+ → mic 12 V and LM386 VCC"),
+    ])
+    return f"""
+---
+
+# Newer circuits
+
+![Transmitter, underwater, no trimmer](tx_water_notrim_wiring.png)
+
+## Transmitter node, underwater, no trimmer (PC 1)
+
+The underwater transmitter with the RV1 trimmer and its a14 jumper left out. C2 feeds
+the XH-M542 directly (`a12`); the XH-M542 VOL knob is the only volume control. Start
+with VOL fully down and raise it until the receiver shows SNR 15–20 dB.
+
+{txn}
+
+### Wires
+
+{wire_md(TXN_WIRES)}
+
+![Receiver, VB-SP06 mic + LM386](rx_vbsp06_lm386_wiring.png)
+
+## Receiver node: VB-SP06 mic + LM386 (PC 2)
+
+VB-SP06 (12 V) → 22 nF high-pass → LM386 module (x200, 12 V) → 1 µF / 22 kΩ / 15 kΩ /
+10 kΩ / 3.3 nF network (≈1.3 V centre, ÷4.7) → ESP32 D34. 12 V comes from the battery
+through the LM2596 buck and goes only to the mic and the LM386, never to the ESP32 or
+the breadboard rails.
+
+{rxl}
+
+### Wires
+
+{wire_md(RXL_WIRES, "VB-SP06 mic ")}
+
+![Receiver, VB-SP06 mic only](rx_vbsp06_wiring.png)
+
+## Receiver node: VB-SP06 mic only (PC 2)
+
+Same breadboard network, without the LM386: enough in air, too weak for long range
+underwater.
+
+{rxv}
+
+### Wires
+
+{wire_md(RXV_WIRES, "VB-SP06 mic ")}
 """
 
 
@@ -2672,7 +2740,7 @@ def main():
             f.write(s.svg())
         jobs.append(dict(svg=p, png=os.path.join(HERE, name + ".png"), w=s.w, h=s.h))
     with open(os.path.join(HERE, "placement.md"), "w", encoding="utf-8") as f:
-        f.write(placement_md() + placement_water_md())
+        f.write(placement_md() + placement_water_md() + placement_extra_md())
     ok = render_png(jobs)
     print("wrote:", ", ".join(os.path.basename(j["svg"]) for j in jobs),
           "+ PNGs" if ok else "(no PNG)", "+ placement.md")
