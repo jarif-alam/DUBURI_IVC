@@ -538,7 +538,7 @@ function commonBlock(file, start, end) {
     check((await txt(page, "#probeText")).includes("ESP32") && (await txt(page, "#btnProbe")) === "Channel test", "demo sender: channel test -> ERR needs an ESP32, test ended", await txt(page, "#probeText"));
     const audio = await page.evaluate(() => {
       const out = [];
-      for (const B of [AudioBoard, NanoBoard]) {
+      for (const B of [AudioBoard]) {
         const b = new B({ node: 1, peer: 2, mode: "air" }, () => {});
         b.emit = (l) => out.push(l);
         b.handle("mode low"); b.handle("probe"); b.handle("spectrum on");
@@ -546,8 +546,8 @@ function commonBlock(file, start, end) {
       }
       return out;
     });
-    check(audio.filter((l) => l.startsWith("ERR LOW mode needs an ESP32")).length === 2 && audio.filter((l) => l.startsWith("ERR the channel test")).length === 4 && audio.filter((l) => l === "mode=air").length === 2,
-      "computer-audio and Nano boards answer LOW / probe / spectrum with ERR", audio);
+    check(audio.filter((l) => l.startsWith("ERR LOW mode needs an ESP32")).length === 1 && audio.filter((l) => l.startsWith("ERR the channel test")).length === 2 && audio.filter((l) => l === "mode=air").length === 1,
+      "computer-audio board answers LOW / probe / spectrum with ERR", audio);
     check(errors.length === 0, "demo sender LOW: no console errors", errors);
     await ctx.close();
   }

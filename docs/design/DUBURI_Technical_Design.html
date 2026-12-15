@@ -82,7 +82,7 @@ ul, ol { margin:3pt 0 6pt 0; padding-left:16pt; } li { margin:1.5pt 0; }
 <p><b>Orthogonality.</b> The receiver weights each window with a Hann window of length T<sub>w</sub>. Its spectrum is exactly zero at all integer multiples ≥ 2 of the bin spacing 1/T<sub>w</sub>, so tones that are a whole number of bins (≥ 2) apart do not leak into each other. WATER: 1/16 ms = 62.5 Hz, Δf = 250 Hz = 4 bins. AIR: 1/32 ms = 31.25 Hz, Δf = 8 bins. LOW: Δf = 125 Hz = 4 bins — the same separation as WATER, which is why LOW needs the longer 32 ms window.</p>
 <p><b>Frequency hopping (6 sets × 4 tones).</b> Data slot <i>i</i> uses hop set <i>s</i> = <i>i</i> mod 6 and sends the 2-bit value <i>v</i> as tone <i>k</i> = <i>s</i> + 6<i>v</i>. Inside one slot the 4 candidates are 6 tones apart (1500 Hz in WATER/AIR, 750 Hz in LOW), so a frequency-selective fade rarely hits all four, and a set is reused only every 6 slots (120 ms WATER, 240 ms AIR/LOW), giving echoes time to decay before the same frequencies are listened to again.</p>
 <p><b>Preamble.</b> 10 slots with tone indices {0, 14, 6, 22, 9, 17, 4, 21, 5, 11} — WATER/AIR: 3000, 6500, 4500, 8500, 5250, 7250, 4000, 8250, 4250, 5750 Hz; LOW: 1500, 3250, 2250, 4250, 2625, 3625, 2000, 4125, 2125, 2875 Hz. Neighbouring preamble tones are far apart in frequency, all 10 differ, data slots of another packet can match at most 2 of them, and no preamble hop set is reused by data within 6 slots.</p>
-<p><b>Generating exact pitches.</b> ESP32: the LEDC peripheral produces a 50 % square wave; the CPU only changes its frequency at each slot boundary (worst-case frequency error 1.1 Hz at 8.75 kHz, far below the 31–62 Hz bin width). Slot timing comes from <span class="mono">esp_timer</span> (µs). Arduino Nano: Timer1 in CTC mode; STM32 Black Pill: TIM1 PWM. The receiver measures its own ADC rate against the CPU clock and retunes (§7), so small clock errors on either side are absorbed by the early/late timing tracker.</p>
+<p><b>Generating exact pitches.</b> ESP32: the LEDC peripheral produces a 50 % square wave; the CPU only changes its frequency at each slot boundary (worst-case frequency error 1.1 Hz at 8.75 kHz, far below the 31–62 Hz bin width). Slot timing comes from <span class="mono">esp_timer</span> (µs). The receiver measures its own ADC rate against the CPU clock and retunes (§7), so small clock errors on either side are absorbed by the early/late timing tracker.</p>
 
 <h2>4. Packet and waveform structure</h2>
 <table>
@@ -170,14 +170,12 @@ ul, ol { margin:3pt 0 6pt 0; padding-left:16pt; } li { margin:1.5pt 0; }
 <tr><td>f<sub>c</sub> = 2.5 kHz, source −35 dB (1 copy / 2 copies)</td><td class="n">3 / 7 of 16</td><td class="n">16/16</td></tr>
 <tr><td>f<sub>c</sub> = 4 kHz, source −35 dB</td><td class="n">15/16</td><td class="n">16/16</td></tr>
 </table>
-<p>Conclusion: when the receiver loses high notes underwater (f<sub>c</sub> ≤ 2.5 kHz), LOW gains roughly 15–25 dB of margin over WATER; with a flat hydrophone both work. Repeat combining recovers packets at the edge (e.g. 3 → 7 of 16). ESP32 vs other front ends: Black Pill (50 kHz sampled, half-band decimated to 25 kHz) gives identical results; an Arduino Nano front end (10-bit, 5 V reference) loses only at the extreme edge.</p>
+<p>Conclusion: when the receiver loses high notes underwater (f<sub>c</sub> ≤ 2.5 kHz), LOW gains roughly 15–25 dB of margin over WATER; with a flat hydrophone both work. Repeat combining recovers packets at the edge (e.g. 3 → 7 of 16).</p>
 
 <h2>11. Hardware variants</h2>
 <table>
 <tr><th>Board</th><th>Role</th><th>Notes</th></tr>
 <tr><td>ESP32 DevKit (firmware/DuburiModem)</td><td>full modem, standalone</td><td>recommended; receiver on core 0 (estimated ≈25 % CPU in WATER, ≈45 % in AIR/LOW; check with stats), heat guard, NVS mode memory</td></tr>
-<tr><td>STM32F411 Black Pill</td><td>full modem</td><td>TIM2-triggered ADC + DMA, 23-tap half-band FIR 50 → 25 kHz (flat to 8.75 kHz, −47 dB ≥ 16.25 kHz)</td></tr>
-<tr><td>Arduino Nano</td><td>front end only</td><td>samples A0 at 38.46 kHz and plays tones; the modem runs in the PC page (measures the Nano's real rate)</td></tr>
 <tr><td>Laptop / phone</td><td>no board</td><td>Web Audio microphone/speaker, same JS modem port (AIR/WATER)</td></tr>
 </table>
 
