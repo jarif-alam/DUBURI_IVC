@@ -143,7 +143,10 @@ def mug():
     view(halves(placed(0.0, M.assembly)), os.path.join(d, "cut.png"), (1900, 1300), (0.3, -1, 0.3), (0, 0, 1), 1.12,
          [("Vibrating face 6 mm", (33, 0, 64), "r"), ("Exciter, glued to the face", (25, 0, 38), "r"),
           ("Twist thread", (46.5, 0, 13), "r"), ("Rubber ring from a tyre tube", (43, 0, -0.6), "r"),
-          ("Lid, cable hole", (52, 0, -5), "r")])
+          ("Epoxy cup", (-11, 0, 4), "l"),
+          ("Two 18 AWG wire holes", (-8, 0, -5), "l")])
+    view(list(placed(0.0, M.assembly).values()), os.path.join(d, "bottom.png"), (1500, 1200), (0.35, -0.75, -1), (0, 0, 1), 1.2,
+         [("Wire hole, 3.2 mm", (M.WIRE_GAP / 2 + 3, 0, M.LID_FACE - M.LID_T), "r")])
     view(list(placed(1.0, M.assembly).values()), os.path.join(d, "exploded.png"),
          (1900, 2200), (0.6, -1, 0.5), (0, 0, 1), 1.05,
          [("Mug (PETG)", (43, 0, 140), "r"), ("Exciter", (24, 0, 72), "r"), ("Rubber ring (tyre tube)", (43, 0, 24.5), "r"),

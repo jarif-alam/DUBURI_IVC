@@ -42,7 +42,15 @@ PRINT_ERR = 0.2                         # each part may come out this much too f
 # ---------------------------------------------------------------- lid
 LID_OD, LID_T = 107.0, 6.0
 SKIRT_TOP = 16.0
-GLAND_WALL = 3.5                        # PG7 thread is only about 8 mm long
+
+# ---------------------------------------------------------------- wires
+# Two 18 AWG wires, each through its own hole, set in epoxy. The epoxy fills a cone
+# outside and a cup inside, so neither water pressure nor a pull can move it.
+WIRE_D = 2.8                            # thickest 18 AWG hook-up wire with its insulation
+WIRE_HOLE, WIRE_GAP = 3.2, 12.0         # hole, and distance between the two holes
+CONE_D = 8.0                            # wide end of the 45 degree cone on the outside
+CUP_ID, CUP_WALL, CUP_H = 20.0, 2.0, 7.0  # epoxy cup, height above the lid's inner face
+CUP_FLOOR = 4.5                         # plastic left under the cup
 
 CUP_L = BEAD_H + DEPTH + FACE_T
 LID_FACE = -(GSK_T * (1 - GSK_SQ)) + SEAT_D  # z of the lid's inner face when closed
@@ -104,8 +112,13 @@ def make_lid():
         assert before - b.val().Volume() > 500, "the CAD kernel did not cut the groove"
     b = b.cut(cq.Workplane("XY", origin=(0, 0, f - LID_T - 1)).polarArray(LID_OD / 2 + 5 - 1.5, 10, 360, 18)
               .circle(5).extrude(LID_T + SKIRT_TOP - f + 2))
-    b = b.cut(disc(26.0, f - LID_T + GLAND_WALL, f + 1))
-    return b.cut(disc(H.GLAND_HOLE, f - LID_T - 1, f + 1))
+    out = f - LID_T
+    b = b.union(disc(CUP_ID + 2 * CUP_WALL, f - 0.5, f + CUP_H)).cut(disc(CUP_ID, out + CUP_FLOOR, f + CUP_H + 1))
+    w, c = WIRE_HOLE / 2, CONE_D / 2
+    drill = spin([(0, out - 1), (c + 1, out - 1), (w, out + c - w), (w, f + 1), (0, f + 1)])
+    for x in (-WIRE_GAP / 2, WIRE_GAP / 2):
+        b = b.cut(drill.translate((x, 0, 0)))
+    return b
 
 
 def make_gasket(t=None):
@@ -178,6 +191,13 @@ def checks():
     t("foot fits inside the rim", 0.5 <= RIM_ID - H.EXC_FOOT_D <= 1.5, f"{RIM_ID-H.EXC_FOOT_D:.1f} mm play")
     t("space beside a 50 mm exciter", (BORE - H.EXC_BODY_D) / 2 > 5, f"{(BORE-H.EXC_BODY_D)/2:.0f} mm")
     t("free space behind exciter", DEPTH - H.EXC_BODY_H - H.EXC_FOOT_H > 15, f"{DEPTH-H.EXC_BODY_H-H.EXC_FOOT_H:.0f} mm")
+    t("18 AWG wire fits even if the hole prints small", WIRE_HOLE - 2 * PRINT_ERR >= WIRE_D - 1e-9,
+      f"{WIRE_HOLE} mm hole, {WIRE_HOLE-2*PRINT_ERR:.1f} mm at worst, wire up to {WIRE_D} mm")
+    t("plastic between the two cones", WIRE_GAP - CONE_D >= 3, f"{WIRE_GAP-CONE_D:.0f} mm")
+    t("both holes inside the epoxy cup", CUP_ID / 2 - WIRE_GAP / 2 - WIRE_HOLE / 2 > 2, f"{CUP_ID/2-WIRE_GAP/2-WIRE_HOLE/2:.1f} mm of epoxy round the wires")
+    room = BEAD_H + DEPTH - H.EXC_BODY_H - H.EXC_FOOT_H - LID_FACE - CUP_H
+    t("cup stays clear of the exciter", room > 10, f"{room:.0f} mm left for the wires")
+    print(f"       epoxy: {LID_T-CUP_FLOOR+CUP_H:.1f} mm deep, about {math.pi*(CUP_ID/2)**2*(LID_T-CUP_FLOOR+CUP_H)/1000:.1f} ml")
     q = 1000 * 9.81 * 5 / 1e6
     pl = lambda a, h: 3 * 3.38 / 8 * q * (a / h) ** 2
     t("stress at 5 m, face and lid", max(pl(BORE / 2, FACE_T), pl(BEAD_R, LID_T - SEAT_D)) < 9,
