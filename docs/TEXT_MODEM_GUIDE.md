@@ -288,7 +288,7 @@ Breadboard-এর প্রতিটা ছিদ্রের তালিকা
 | ESP32 DevKit V1 | 450–650 | আগের মতো |
 | XH-M542 amplifier (TPA3116D2, mono) | ~680 | ElectronicsBD |
 | Exciter 40 mm, **4 Ω**, 25 W ("resonance sound exciter") | ~677 + shipping ~722 | AliExpress |
-| 12 V 3 A adapter + DC jack screw-terminal | 300–450 | Amp শুধু **12 V**-এ (4 Ω-এ ≈15 W)। 4S battery সরাসরি বা 24 V কখনো না। ROV-এ 3S battery সরাসরি চলবে |
+| 12 V 3 A adapter + DC jack screw-terminal | 300–450 | Amp শুধু **12 V**-এ (4 Ω-এ পরিষ্কার শব্দে ≈15 W; VOL বেশি হলে clip করে ≈30 W যায়, 25 W exciter পুড়তে পারে)। OUT-এর তার সরাসরি exciter-এ, breadboard দিয়ে না। 4S battery সরাসরি বা 24 V কখনো না। ROV-এ 3S battery সরাসরি চলবে |
 | 4.7 kΩ, 3.3 nF (332), 1 µF (105), 10 kΩ trimmer, breadboard, jumper | ~250 | আগের TX-এর মতো |
 | PVC pipe 3" ~15 cm + end cap (প্যাঁচওয়ালা হলে ভালো) | 200–400 | Tube |
 | Acrylic/polycarbonate disc 4 mm (pipe-এর বাইরের মাপে) | 100–200 | জানালা |

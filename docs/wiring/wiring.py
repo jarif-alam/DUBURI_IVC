@@ -1640,17 +1640,18 @@ def build_tx_water(notrim=False):
 
     # notes --------------------------------------------------------------------
     s.rect("labels", 1408, 168, 344, 120, "#fff1f0", "#e5534b", 1.6, rx=8)
-    s.text("labels", 1424, 194, "Power at 12 V only", 14, "#c62828", "start", "bold")
-    s.text("labels", 1424, 214, "(≈15 W into 4 Ω).", 12.5, "#c62828", "start", "bold")
-    s.text("labels", 1424, 240, "Never 4S battery direct or 24 V", 12.5, "#8a1c1c", "start")
-    s.text("labels", 1424, 258, "with this exciter.", 12.5, "#8a1c1c", "start")
+    s.text("labels", 1424, 194, "12 V supply only, VOL knob low", 14, "#c62828", "start", "bold")
+    s.text("labels", 1424, 216, "Clean sound: up to ≈15 W.", 12, "#8a1c1c", "start")
+    s.text("labels", 1424, 234, "VOL too high: ≈30 W, burns the exciter.", 12, "#8a1c1c", "start", "bold")
+    s.text("labels", 1424, 252, "Never 4S battery direct, 19 V or 24 V.", 12, "#8a1c1c", "start")
+    s.text("labels", 1424, 270, "Check + / − before switching on.", 12, "#8a1c1c", "start")
     s.rect("labels", 440, 724, 724, 96, "#fff1f0", "#e5534b", 1.6, rx=8)
     s.text("labels", 458, 752, "OUT terminals: never connect either to GND (bridged output).", 14, "#c62828",
            "start", "bold")
-    s.text("labels", 458, 778, "Start with " + ("" if notrim else "RV1 and ") + "the board's VOL knob fully down,",
-           12.5, "#8a1c1c", "start")
-    s.text("labels", 458, 798, "then raise " + ("it" if notrim else "them") + " until the receiver shows clean tones.",
-           12.5, "#8a1c1c", "start")
+    s.text("labels", 458, 777, "OUT wires go straight to the exciter, never through the breadboard (up to 3 A).",
+           12.5, "#8a1c1c", "start", "bold")
+    s.text("labels", 458, 799, "Start with " + ("" if notrim else "RV1 and ") + "the board's VOL knob fully down, then raise "
+           + ("it" if notrim else "them") + " until the receiver shows clean tones.", 11.5, "#8a1c1c", "start")
     note_box(s, 440, 836, 724, "How it is powered", [
         "• ESP32: USB cable from PC 1.  XH-M542: 12 V 3 A adapter into VCC + / −.",
         "• Grounds are joined: VCC − → breadboard − rail, IN − → − rail, ESP32 GND → − rail.",
