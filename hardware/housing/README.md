@@ -4,21 +4,32 @@
 
 **এখনো print করে পানিতে পরীক্ষা করা হয়নি।** মাপ, জোড়া আর শক্তি হিসাব করে দেখা হয়েছে (`housing.py`)। Exciter ভরার আগে অবশ্যই leak test করো।
 
-![Section](img/section.png)
+## দুইটা version
+
+| Version | কী | অবস্থা |
+|---|---|---|
+| [`acrylic/`](acrylic/) | PETG body + acrylic জানালা (নিচের পুরো গাইড এটার জন্য) | তৈরি |
+| [`petg/`](petg/) | **সব PETG:** mug (সামনের মুখ 5 mm, এটাই কাঁপে) + lid, একটা O-ring, 120 mm rod | **খসড়া**, গাইড এখনো লেখা হয়নি |
+
+![Full PETG, draft](petg/img/cut.png)
+
+## Acrylic version
+
+![Section](acrylic/img/section.png)
 
 | বন্ধ অবস্থা | কেটে দেখানো | খুলে দেখানো |
 |---|---|---|
-| ![Closed](img/closed.png) | ![Cut](img/cut.png) | ![Exploded](img/exploded.png) |
+| ![Closed](acrylic/img/closed.png) | ![Cut](acrylic/img/cut.png) | ![Exploded](acrylic/img/exploded.png) |
 
 ## কোন file কী কাজে
 
 | File | কাজ |
 |---|---|
-| [`step/00_assembly.step`](step/00_assembly.step) | পুরো জিনিস একসাথে, CAD-এ খোলার জন্য (Fusion 360, SolidWorks, FreeCAD, Onshape) |
-| [`step/01_body.step`](step/01_body.step), [`02_front_ring.step`](step/02_front_ring.step), [`03_lid.step`](step/03_lid.step) | আলাদা part, বদলাতে চাইলে |
-| [`stl/`](stl/) | Print করার 3টা file, ঠিক দিকে শোয়ানো আছে |
-| [`dxf/window_acrylic_4mm_laser.dxf`](dxf/window_acrylic_4mm_laser.dxf) | জানালা laser cut করার জন্য |
-| [`dxf/gasket_rubber_1mm.dxf`](dxf/gasket_rubber_1mm.dxf) | Rubber gasket কাটার মাপ |
+| [`acrylic/step/00_assembly.step`](acrylic/step/00_assembly.step) | পুরো জিনিস একসাথে, CAD-এ খোলার জন্য (Fusion 360, SolidWorks, FreeCAD, Onshape) |
+| [`acrylic/step/01_body.step`](acrylic/step/01_body.step), [`02_front_ring.step`](acrylic/step/02_front_ring.step), [`03_lid.step`](acrylic/step/03_lid.step) | আলাদা part, বদলাতে চাইলে |
+| [`acrylic/stl/`](acrylic/stl/) | Print করার 3টা file, ঠিক দিকে শোয়ানো আছে |
+| [`acrylic/dxf/window_acrylic_4mm_laser.dxf`](acrylic/dxf/window_acrylic_4mm_laser.dxf) | জানালা laser cut করার জন্য |
+| [`acrylic/dxf/gasket_rubber_1mm.dxf`](acrylic/dxf/gasket_rubber_1mm.dxf) | Rubber gasket কাটার মাপ |
 | [`housing.py`](housing.py) | সব মাপ এক জায়গায়। বদলে চালালে নতুন file হয় |
 
 ## কেন এই design

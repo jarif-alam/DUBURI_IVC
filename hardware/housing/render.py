@@ -2,7 +2,7 @@
 """Pictures of the housing: exploded view, cut view and a dimensioned section.
 
     pip install cadquery matplotlib
-    python3 render.py             # writes img/*.png
+    python3 render.py             # writes acrylic/img/*.png and petg/img/*.png
 """
 import os
 import cadquery as cq
@@ -13,8 +13,10 @@ from matplotlib.patches import Polygon, Rectangle
 import vtk
 import housing as H
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "acrylic", "img")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(os.path.join(HERE, "petg", "img"), exist_ok=True)
 
 
 def view(items, name, size, cam, up, zoom, labels=()):
@@ -92,9 +94,9 @@ def view(items, name, size, cam, up, zoom, labels=()):
         plt.close(fig)
 
 
-def placed(explode):
+def placed(explode, make=H.assembly):
     out = {}
-    for c in H.assembly(explode).children:
+    for c in make(explode).children:
         s = c.obj.val() if hasattr(c.obj, "val") else c.obj
         out[c.name] = (s.moved(c.loc), c.color.toTuple())
     return out
@@ -117,8 +119,8 @@ def exploded():
     view(list(p.values()), "exploded.png", (1900, 2000), (1, -1, 0.45), (0, 0, 1), 1.0, lab)
 
 
-def cut():
-    p = placed(0.0)
+def halves(p):
+    """Everything except the exciter, with the near half taken away."""
     box = cq.Workplane("XY").box(200, 200, 400).translate((0, -100, 0)).val()
     items = []
     for n, (s, c) in p.items():
@@ -128,7 +130,18 @@ def cut():
             r = s.cut(box)
             if r.Volume() > 1e-6:
                 items.append((r, c))
-    view(items, "cut.png", (1500, 1500), (0.35, -1, 0.3), (0, 0, 1), 1.3)
+    return items
+
+
+def cut():
+    view(halves(placed(0.0)), "cut.png", (1500, 1500), (0.35, -1, 0.3), (0, 0, 1), 1.3)
+
+
+def cut_petg():
+    lab = [("Cup / mug (PETG), front face 5 mm", (45, 0, 72), "r"), ("Exciter, glued to the face", (25, 0, 40), "r"),
+           ("O-ring 75 x 3", (41, 0, -1), "r"), ("Lid (PETG)", (54, 0, -6), "r")]
+    view(halves(placed(0.0, H.assembly_petg)), os.path.join(HERE, "petg", "img", "cut.png"),
+         (1900, 1300), (0.3, -1, 0.3), (0, 0, 1), 1.12, lab)
 
 
 def closed():
@@ -214,4 +227,4 @@ def section():
 
 
 if __name__ == "__main__":
-    closed(); cut(); exploded(); section()
+    closed(); cut(); exploded(); section(); cut_petg()
