@@ -1,109 +1,87 @@
 # Exciter housing (PETG 3D print)
 
-পানির নিচের sender-এর exciter রাখার বাক্স। শুধু সামনের acrylic জানালা কাঁপে, বাকি body স্থির থাকে।
+পানির নিচের sender-এর exciter রাখার বাক্স। **একটা mug আর একটা টাইট ঢাকনা**, দুটোই PETG। Screw নেই।
 
-**এখনো print করে পানিতে পরীক্ষা করা হয়নি।** মাপ, জোড়া আর শক্তি হিসাব করে দেখা হয়েছে (`housing.py`)। Exciter ভরার আগে অবশ্যই leak test করো।
+**এখনো print করে পানিতে পরীক্ষা করা হয়নি।** মাপ, জোড়া আর শক্তি হিসাব করে দেখা (`mug.py`)। Exciter লাগানোর আগে অবশ্যই leak test করো।
 
-## দুইটা version
-
-| Version | কী | অবস্থা |
-|---|---|---|
-| [`acrylic/`](acrylic/) | PETG body + acrylic জানালা (নিচের পুরো গাইড এটার জন্য) | তৈরি |
-| [`petg/`](petg/) | **সব PETG:** mug (সামনের মুখ 5 mm, এটাই কাঁপে) + lid, একটা O-ring, 120 mm rod | **খসড়া**, গাইড এখনো লেখা হয়নি |
-
-![Full PETG, draft](petg/img/cut.png)
-
-## Acrylic version
-
-![Section](acrylic/img/section.png)
-
-| বন্ধ অবস্থা | কেটে দেখানো | খুলে দেখানো |
-|---|---|---|
-| ![Closed](acrylic/img/closed.png) | ![Cut](acrylic/img/cut.png) | ![Exploded](acrylic/img/exploded.png) |
+| কেটে দেখানো | খুলে দেখানো |
+|---|---|
+| ![Cut](mug/img/cut.png) | ![Exploded](mug/img/exploded.png) |
 
 ## কোন file কী কাজে
 
 | File | কাজ |
 |---|---|
-| [`acrylic/step/00_assembly.step`](acrylic/step/00_assembly.step) | পুরো জিনিস একসাথে, CAD-এ খোলার জন্য (Fusion 360, SolidWorks, FreeCAD, Onshape) |
-| [`acrylic/step/01_body.step`](acrylic/step/01_body.step), [`02_front_ring.step`](acrylic/step/02_front_ring.step), [`03_lid.step`](acrylic/step/03_lid.step) | আলাদা part, বদলাতে চাইলে |
-| [`acrylic/stl/`](acrylic/stl/) | Print করার 3টা file, ঠিক দিকে শোয়ানো আছে |
-| [`acrylic/dxf/window_acrylic_4mm_laser.dxf`](acrylic/dxf/window_acrylic_4mm_laser.dxf) | জানালা laser cut করার জন্য |
-| [`acrylic/dxf/gasket_rubber_1mm.dxf`](acrylic/dxf/gasket_rubber_1mm.dxf) | Rubber gasket কাটার মাপ |
-| [`housing.py`](housing.py) | সব মাপ এক জায়গায়। বদলে চালালে নতুন file হয় |
+| [`mug/step/00_assembly.step`](mug/step/00_assembly.step) | পুরোটা একসাথে, CAD-এ খোলার জন্য (Fusion 360, SolidWorks, FreeCAD, Onshape) |
+| [`mug/step/01_mug.step`](mug/step/01_mug.step), [`02_lid.step`](mug/step/02_lid.step) | আলাদা part, বদলাতে চাইলে |
+| [`mug/stl/01_mug.stl`](mug/stl/01_mug.stl), [`02_lid.stl`](mug/stl/02_lid.stl) | Print করার file, ঠিক দিকে শোয়ানো |
+| [`mug.py`](mug.py) | সব মাপ এক জায়গায়। বদলে চালালে নতুন file হয় |
+| [`vibration_sim.py`](vibration_sim.py) | পানিতে বাক্স কীভাবে কাঁপে, তার simulation |
+| [`acrylic/`](acrylic/README.md) | বিকল্প: acrylic জানালা + 6টা rod |
+
+## মাপ
+
+| | |
+|---|---|
+| Mug | বাইরে 90 mm, ভেতরে 66 mm, উঁচু 76 mm |
+| যে মুখটা কাঁপে (mug-এর তলা) | 6 mm পুরু |
+| দেয়াল | 12 mm (মুখের কাছে 7 mm) |
+| ঢাকনা | 98 mm, 17 mm ভেতরে ঢোকে |
 
 ## কেন এই design
 
 | সিদ্ধান্ত | কারণ |
 |---|---|
-| **শুধু জানালা কাঁপে** | পুরো body কাঁপলে সামনে-পেছনের চাপ কাটাকাটি করে, শব্দ কমে |
-| **ভেতরে 74 mm** | 50 mm exciter-ও ঢোকে, পাশে 12 mm ফাঁক থাকে। এর চেয়ে বড় জানালা বেশি পানি ঠেলতে গিয়ে কম নড়ে |
-| **জানালার নিচে rubber gasket আর O-ring** | জানালা নরম জিনিসে বসে, তাই কাঁপন body-তে কম যায় |
-| **জানালা epoxy দিয়ে না, চেপে ধরা** | PETG-তে epoxy ভালো ধরে না। খোলা যায় বলে 3, 4, 5, 6 mm জানালা বদলে পরীক্ষাও করা যায় |
-| **প্যাঁচের ঢাকনা না, O-ring** | Print করা প্যাঁচে সূক্ষ্ম ফাঁক থাকে, পানি ঢোকে |
-| **বাইরে 6টা M4 rod** | 3D print স্তরে স্তরে টানলে ছেঁড়ে, চাপলে শক্ত থাকে। Rod body-কে সবসময় চেপে রাখে। Rod-এর গর্ত সিলের বাইরে, তাই ওখান দিয়ে পানি ঢোকে না |
-| **8 mm মোটা দেয়াল** | পানি চুঁইয়ে ঢোকা কঠিন, O-ring-এর খাঁজের জায়গা হয়, আর ওজন বাড়ায় tube প্রায় ভাসে না |
-| **সামনের মুখ 45° ঢালু** | বুদবুদ আটকে থাকে না (বুদবুদ শব্দ আটকায়), support ছাড়া print হয় |
-| **ছয়কোনা** | টেবিলে গড়ায় না |
-| **Rod পেছনে ~25 mm বেশি** | ROV frame বা ভার ওখানেই nut দিয়ে লাগানো যায় |
+| **মুখ আর body এক টুকরা** | সামনে কোনো জোড়া নেই, তাই ওখান দিয়ে পানি ঢোকার পথ নেই |
+| **মুখ 6 mm, দেয়াল 12 mm** | Simulation-এ সামনের শব্দ 5 mm মুখ + 8 mm দেয়ালের চেয়ে গড়ে ~5 dB বেশি (3–8.75 kHz) |
+| **ঢাকনার গায়ে 2টা O-ring** | ঢাকনা ঢুকলেই O-ring চেপে বসে। একটা ফেল করলে আরেকটা আছে |
+| **লক লাগে না** | পানির চাপই ঢাকনা ভেতরে ঠেলে: 1 m-এ ~45 N, 5 m-এ ~220 N (~22 kg) |
+| **ঢাকনার ধার 4 mm বেরিয়ে থাকে** | আঙুল দিয়ে টেনে খোলার জন্য |
+| **ভেতরে নিচু গোল বেড়া** | Exciter মাঝখানে বসে, epoxy পাশ থেকেও ধরে |
+| **ওজন ≈ সরানো পানি (~520 g)** | প্রায় ভাসেও না, ডোবেও না (exciter 150 g ধরে) |
 
-## হিসাব (`python3 housing.py`)
-
-| | ফল |
-|---|---|
-| 5 m গভীরে জানালার stress | 3–5 MPa (acrylic ভাঙে ~70-এ) |
-| Ring আর lid বাঁকার stress | ~8 MPa (PETG ~45) |
-| O-ring চাপা পড়ে | 25% |
-| ওজন (exciter ~150 g ধরে) | ~650 g, পানি সরায় ~645 g, অর্থাৎ **প্রায় ভাসেও না ডোবেও না** |
-
-Exciter-এর ওজন আর উচ্চতা (38 mm পর্যন্ত ধরা আছে) listing থেকে জানা যায়নি। হাতে পেলে মেপে `EXC_BODY_H` মিলিয়ে নাও।
+**পুরো body কি কাঁপে?** হ্যাঁ। Simulation-এ body কাঁপে মুখের প্রায় অর্ধেক গতিতে। Body একদম স্থির রাখতে পারলে সামনে ~2.5 dB বেশি শব্দ যেত। Simulation-এ exciter-কে সমান জোরের ধাক্কা ধরা হয়েছে, আসল মাপ না। তাই এটা এক design-এর সাথে আরেকটার তুলনার জন্য, আসল শব্দের পরিমাণ না।
 
 ## কী কিনবে
 
 | জিনিস | পরিমাণ |
 |---|---|
 | PETG filament | ~400 g |
-| Acrylic গোল disc 90 × 4 mm | 2–3টা |
-| O-ring **75 × 3 mm** (ভেতরের ব্যাস 75, মোটা 3) | 2টা + বাড়তি। না পেলে 3 mm rubber cord 245 mm কেটে super glue দিয়ে জোড়া দাও |
-| Rubber sheet 1 mm (গাড়ির পুরনো tube চলবে) | 90 mm গোল |
-| M4 stainless threaded rod, 130 mm | 6টা (1 m rod থেকে 7টা হয়) |
-| M4 nut 12টা, washer 12টা | |
+| O-ring **70 × 3 mm** (ভেতরের ব্যাস 70, মোটা 3) | 2টা + বাড়তি |
 | PG7 cable gland | 1টা |
-| 2-part epoxy, silicone grease, silica gel | |
+| 2-part epoxy, silicone grease, silica gel, electrical tape | |
 
-## Print setting (PETG)
+## Print setting
 
-- Layer 0.2 mm, nozzle 0.4 mm, **infill 100%**, wall 6 বা বেশি (body-তে পুরোটাই wall হলে সবচেয়ে ভালো)
-- Top surface pattern: **Concentric** (O-ring-এর খাঁজের তলা মসৃণ হয়)
-- **Support লাগবে না।** STL যেভাবে আছে সেভাবেই রাখো
-- Fan কম (30–50%), nozzle temperature filament-এর উপরের দিকে, যাতে স্তরগুলো ভালো জোড়া লাগে
-- Filament শুকনো রাখো। ভেজা PETG-তে ছোট ছিদ্র হয়
-- Bed লাগবে অন্তত 125 × 125 mm
+- Layer 0.2 mm, nozzle 0.4 mm, **infill 100%**, wall 6 বা বেশি
+- **Support লাগবে না**, STL যেভাবে আছে সেভাবেই রাখো
+- Fan কম (30–50%), nozzle temperature filament-এর উপরের দিকে
+- Filament শুকনো রাখো, ভেজা PETG-তে ছোট ছিদ্র হয়
+- **আগে lid print করো** (ছোট), O-ring খাঁজে বসে কিনা দেখো
 
-**আগে front ring print করো** (সবচেয়ে ছোট)। Acrylic disc বসে কিনা দেখো, তারপর বাকিগুলো।
+## বানানো
 
-## জোড়া লাগানো
+1. **মসৃণ করো:** mug-এর মুখের ভেতরের 20 mm আর ঢাকনার খাঁজের তলা 400 নম্বর শিরিষ কাগজে ঘষো। Print-এর লম্বা seam-এর দাগ থাকলে পাতলা epoxy মাখিয়ে আবার ঘষো। **পানি ঢুকলে এই দাগ দিয়েই ঢুকবে।**
+2. Mug-এর বাইরে, বিশেষ করে তলায়, পাতলা epoxy মাখাও। ছোট ছিদ্র বন্ধ হয়।
+3. O-ring-এ silicone grease মাখিয়ে খাঁজে বসাও। Gland আর তার লাগাও।
+4. **ঢাকনা লাগানো:** gland-এর nut ঢিলা রেখে ঢাকনা সোজা চেপে ঢোকাও (ভেতরের বাতাস তারের পাশ দিয়ে বের হয়), তারপর nut টাইট করো। খোলার সময়ও আগে nut ঢিলা করো।
+5. **খালি অবস্থায় leak test:** ভেতরে শুকনো টিস্যু, বালতিতে 30 মিনিট, তারপর কাজের গভীরতায় 1 ঘণ্টা।
+6. শুকনো থাকলে exciter লাগাও: বেড়ার ভেতরটা 120 নম্বর কাগজে ঘষে alcohol দিয়ে মোছো, পাতলা epoxy, ভার দিয়ে 24 ঘণ্টা। Exciter-এর পা আর শরীরের মাঝের ফাঁকে epoxy যেন না ঢোকে।
+7. তার solder করো, silica gel দাও, বন্ধ করে আবার ছোট leak test।
+8. ঢাকনা আর mug-এর জোড়ায় electrical tape পেঁচাও। পানির উপরে রোদে ভেতরের বাতাস গরম হলে ঢাকনাকে বাইরে ঠেলে (15 °C বাড়লে ~23 N)।
 
-1. O-ring-এর দুই খাঁজের তলা 400 নম্বর শিরিষ কাগজে মসৃণ করো। বাইরের গায়ে পাতলা epoxy মাখালে ছোট ছিদ্র বন্ধ হয়।
-2. O-ring-এ silicone grease মাখিয়ে খাঁজে বসাও।
-3. Front ring উল্টে রাখো → gasket → জানালা → body (খাঁজওয়ালা দিক জানালার দিকে) → lid → rod আর nut।
-4. Nut আড়াআড়ি ক্রমে অল্প অল্প করে টাইট করো। জানালা দিয়ে O-ring চ্যাপ্টা হওয়া দেখা যায়। জানালা body ছুঁলেই থামো, **বেশি টাইট করলে acrylic ফাটে**।
-5. Gland-এ তার লাগিয়ে **খালি অবস্থায় leak test:** ভেতরে শুকনো টিস্যু, বালতিতে 30 মিনিট, তারপর কাজের গভীরতায় 1 ঘণ্টা।
-6. টিস্যু শুকনো থাকলে খোলো। Exciter-এর পা জানালার মাঝখানে পাতলা epoxy দিয়ে লাগাও, ভার দিয়ে 24 ঘণ্টা।
-7. তার solder করো, silica gel দাও, আবার বন্ধ করে ছোট একটা leak test করো।
+**গরম:** exciter-এর পা PETG-তে লেগে থাকে, আর PETG ~75 °C-এ নরম হয়। Firmware-এর WATER heat guard (50%) বন্ধ কোরো না।
 
-পরদিন আর প্রতিবার নামানোর আগে nut দেখে নাও, PETG চাপে আস্তে আস্তে একটু বসে।
-
-**গরম:** বাক্স ছোট আর বন্ধ, তাই পুরো volume-এ একটানা অনেকক্ষণ পাঠিও না। PETG ~75 °C-এ নরম হয়।
+**Exciter হাতে পেলে মাপো:** পা 34 mm আর মোট উচ্চতা 38 mm পর্যন্ত ধরা আছে। না মিললে `mug.py`-এর `RIM_ID` বা `DEPTH` বদলাও।
 
 ## মাপ বদলানো
 
 ```bash
-pip install cadquery trimesh matplotlib
+pip install cadquery matplotlib scikit-fem
 ```
 
 ```bash
-python3 hardware/housing/housing.py
+python3 hardware/housing/mug.py
 ```
 
 ```bash

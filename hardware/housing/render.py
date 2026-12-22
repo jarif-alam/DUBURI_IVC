@@ -2,7 +2,7 @@
 """Pictures of the housing: exploded view, cut view and a dimensioned section.
 
     pip install cadquery matplotlib
-    python3 render.py             # writes acrylic/img/*.png and petg/img/*.png
+    python3 render.py             # writes <version>/img/*.png
 """
 import os
 import cadquery as cq
@@ -12,11 +12,12 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Rectangle
 import vtk
 import housing as H
+import mug as M
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "acrylic", "img")
 os.makedirs(OUT, exist_ok=True)
-os.makedirs(os.path.join(HERE, "petg", "img"), exist_ok=True)
+os.makedirs(os.path.join(HERE, "mug", "img"), exist_ok=True)
 
 
 def view(items, name, size, cam, up, zoom, labels=()):
@@ -137,11 +138,15 @@ def cut():
     view(halves(placed(0.0)), "cut.png", (1500, 1500), (0.35, -1, 0.3), (0, 0, 1), 1.3)
 
 
-def cut_petg():
-    lab = [("Cup / mug (PETG), front face 5 mm", (45, 0, 72), "r"), ("Exciter, glued to the face", (25, 0, 40), "r"),
-           ("O-ring 75 x 3", (41, 0, -1), "r"), ("Lid (PETG)", (54, 0, -6), "r")]
-    view(halves(placed(0.0, H.assembly_petg)), os.path.join(HERE, "petg", "img", "cut.png"),
-         (1900, 1300), (0.3, -1, 0.3), (0, 0, 1), 1.12, lab)
+def mug():
+    d = os.path.join(HERE, "mug", "img")
+    view(halves(placed(0.0, M.assembly)), os.path.join(d, "cut.png"), (1900, 1300), (0.3, -1, 0.3), (0, 0, 1), 1.12,
+         [("Vibrating face 6 mm", (33, 0, 74), "r"), ("Exciter, glued to the face", (25, 0, 45), "r"),
+          ("2 O-rings 70 x 3", (37, 0, 8), "r"), ("Push-on lid, PG7 gland hole", (48, 0, -3), "r")])
+    view(list(placed(1.0, M.assembly).values()), os.path.join(d, "exploded.png"),
+         (1900, 2200), (0.6, -1, 0.5), (0, 0, 1), 1.05,
+         [("Mug (PETG)", (43, 0, 175), "r"), ("Exciter", (24, 0, 92), "r"), ("O-rings 70 x 3", (38, 0, 38), "r"),
+          ("Lid (PETG)", (48, 0, -28), "r")])
 
 
 def closed():
@@ -227,4 +232,4 @@ def section():
 
 
 if __name__ == "__main__":
-    closed(); cut(); exploded(); section(); cut_petg()
+    closed(); cut(); exploded(); section(); mug()
