@@ -250,7 +250,7 @@ with VOL fully down and raise it until the receiver shows SNR 15–20 dB.
 | C2 | 1 µF ceramic, marked `105` | `b8` ↔ `b12` |
 | XH-M542 board | TPA3116D2 mono amplifier; its VOL knob is the volume | off the board (see wires) |
 | 12 V 3 A adapter + DC-jack-to-screw-terminal |  | `+` → XH-M542 VCC +, `−` → VCC − |
-| Exciter tube | same as above | 2-core round cable from XH-M542 OUT + / − |
+| Exciter mug | 4 Ω 25 W exciter glued inside the printed PETG mug (`hardware/housing/`) | two 18 AWG wires from XH-M542 OUT + / − |
 
 ### Wires
 

@@ -1424,6 +1424,51 @@ def pvc_transducer(s, xw, cy, length=400.0, ro=85.0):
                 tube_top=(xt0 + length / 2, cy - ro), tabs=(tab_p, tab_m), ce=ce)
 
 
+def petg_mug(s, xw, cy, k=1.75):
+    """Printed mug with the twist-on lid (hardware/housing/), side cut-away, sizes to scale.
+    Left: the vibrating face, in the water. Right: the lid with two sealed wires."""
+    X = lambda z: xw + (67.2 - z) * k                    # z as in mug.py, face at 67.2
+    blue, blue2, org, org2, resin = "#3b82bd", "#1d5688", "#f59a2d", "#b0660f", "#e8c766"
+
+    def bar(z0, z1, r0, r1, fill, stroke, both=True):
+        for sg in ((1, -1) if both else (1,)):
+            y0, y1 = sorted((cy + sg * r0 * k, cy + sg * r1 * k))
+            s.rect("parts", X(z1), y0, (z1 - z0) * k, y1 - y0, fill, stroke, 0.8)
+
+    s.rect("parts", X(67.2), cy - 45 * k, 67.2 * k, 90 * k, "#f5f8fb")                       # dry air
+    bar(-6.76, -0.76, 0, 53.5, org, org2, both=True)                                        # lid plate
+    s.rect("parts", X(-0.76) - 0.5, cy - 0.8, 6 * k, 1.6, org)                               # hide the centre line
+    bar(-0.76, 16, 47.3, 53.5, org, org2)                                                   # lid skirt
+    bar(1.2, 61.2, 33, 45, blue, blue2)                                                     # mug wall
+    s.rect("parts", X(67.2), cy - 45 * k, 6 * k, 90 * k, blue, blue2, 0.8)                   # vibrating face
+    for z in (4, 10):                                                                       # thread ridges
+        bar(z, z + 2.6, 45, 46.8, blue2, blue2)
+        bar(z + 3.2, z + 5.4, 45.7, 47.4, org2, org2)
+    bar(-1.76, 0, 34.5, 43.5, "#15171a", "#000")                                            # rubber ring
+    bar(0, 1.2, 38.4, 39.6, blue2, blue2)
+    s.rect("parts", X(6.24), cy - 10 * k, 8.5 * k, 20 * k, resin, "#b8963a", 0.8)            # epoxy
+    bar(-0.76, 6.24, 10, 12, org, org2)
+    for sg in (1, -1):
+        y = cy + sg * 6 * k
+        s.path("parts", f"M {X(-2.2):.1f} {y - 3:.1f} L {X(-4.4):.1f} {y - 3:.1f} L {X(-6.76):.1f} {y - 7:.1f} "
+                        f"L {X(-6.76):.1f} {y + 7:.1f} L {X(-4.4):.1f} {y + 3:.1f} L {X(-2.2):.1f} {y + 3:.1f} Z",
+               fill=resin, stroke="#b8963a", sw=0.8)
+    # exciter
+    egid = "mexc%d" % len(s.defs)
+    s.defs.append(f'<linearGradient id="{egid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f57"/>'
+                  f'<stop offset="0.5" stop-color="#202327"/><stop offset="1" stop-color="#3a3e45"/></linearGradient>')
+    s.rect("parts", X(61.2), cy - 17 * k, 6 * k, 34 * k, "#a9b0b8", "#6f767e", 1, rx=1.5)
+    s.rect("parts", X(55.2), cy - 25 * k, 26 * k, 50 * k, f"url(#{egid})", "#0b0c0e", 1, rx=5)
+    tabs = []
+    for sg, col in ((1, "#e53935"), (-1, "#2e2e2e")):       # + below, so the two wires never cross
+        y = cy + sg * 6 * k
+        s.rect("parts", X(29.2), y - 4, 5, 8, "#d6d9dd", "#80868e", 0.6)
+        s.path("parts", f"M {X(29.2) + 5:.1f} {y:.1f} q 12 {-sg * 5} 22 0 t {X(-6.76) - X(29.2) - 27:.1f} 0", stroke=col, sw=3.2)
+        tabs.append((X(-6.76), y))
+    return dict(plus=tabs[0], minus=tabs[1], face_bot=(X(64), cy + 45 * k), lid_bot=(X(5), cy + 53.5 * k),
+                rubber=(X(-0.9), cy - 39 * k), epoxy=(X(3), cy + 8 * k), exciter=(X(42), cy - 14 * k), right=X(-6.76))
+
+
 def zone(s, bb, c0, c1, half, label, color):
     """Light tinted area on the board for a group of parts, with a label pill outside the board."""
     rows = "abcde" if half == "top" else "fghij"
@@ -1504,10 +1549,10 @@ def build_tx_water(notrim=False):
     s = Svg(*CANVAS)
     bb = Breadboard(BBX, BBY)
     bb.draw(s)
-    title(s, "DUBURI text modem — TRANSMITTER, underwater (WATER mode)" + (", no trimmer" if notrim else ""),
+    title(s, "DUBURI text modem — TRANSMITTER, underwater " + ("(WATER or LOW mode), no trimmer" if notrim else "(WATER mode)"),
           "ESP32 → RC filter" + ("" if notrim else " + volume") + " → XH-M542 (TPA3116D2) amplifier"
-          + (" (its VOL knob = volume)" if notrim else "") + " → exciter glued to an acrylic window "
-          "in a sealed PVC tube.")
+          + (" (its VOL knob = volume)" if notrim else "") + (" → exciter glued inside a printed PETG mug."
+                                                             if notrim else " → exciter glued to an acrylic window in a sealed PVC tube."))
     info = draw_board_parts(s, bb, TXN_PARTS if notrim else TXW_PARTS)
     H = lambda h: bb.xy(h)
 
@@ -1515,8 +1560,12 @@ def build_tx_water(notrim=False):
     xh = xh_m542(s, 640, 100, 390, 160, [bb.cx(13), bb.cx(15)], (130, 152), (200, 222))
     dc = dc_terminal(s, 1120, 200, 217)
     wall_adapter(s, 1280, 162, dc["jack"], label="12 V 3 A")
-    tube = pvc_transducer(s, 1262, 420, length=410)
-    water_lines(s, 1172, 1252, 340, 500)
+    if notrim:
+        mug = petg_mug(s, 1272, 430)
+        water_lines(s, 1172, 1262, 340, 520)
+    else:
+        tube = pvc_transducer(s, 1262, 420, length=410)
+        water_lines(s, 1172, 1252, 340, 500)
 
     # wires: ESP32 and breadboard
     a4, t2 = H("a4"), H("TR2-2")
@@ -1532,16 +1581,20 @@ def build_tx_water(notrim=False):
     draw_wire(s, [(vm[0], vm[1] - 5), dc["−"]], "black", plug_start=False, plug_end=False)
     t29 = H("TR2-29")
     draw_wire(s, orth((vm[0], vm[1] + 5), [("h", t29[0]), ("v", t29[1])]), "black", plug_start=False)
-    # OUT -> 2-core round cable -> gland
+    # OUT -> exciter: two single wires into the mug, or a 2-core round cable into the tube
     op, om = xh["OUT+"], xh["OUT−"]
-    sx0, sy = op[0] + 46, (op[1] + om[1]) / 2
-    draw_wire(s, [op, (op[0] + 22, op[1]), (sx0, sy - 3)], "red", plug_start=False, plug_end=False, width=4)
-    draw_wire(s, [om, (om[0] + 22, om[1]), (sx0, sy + 3)], "black", plug_start=False, plug_end=False, width=4)
-    g = tube["gland"]
-    sheath = rounded_path([(sx0, sy), (1772, sy), (1772, g[1]), g], 22)
-    s.path("wires", sheath, stroke="#1c1e21", sw=13)
-    s.path("wires", sheath, stroke="#8a9098", sw=10)
-    s.path("wires", sheath, stroke="#ffffff", sw=1.6, extra='opacity="0.30"')
+    if notrim:
+        for p, q, x, col in ((op, mug["plus"], 1784, "red"), (om, mug["minus"], 1770, "black")):
+            draw_wire(s, orth(p, [("h", x), ("v", q[1])], q), col, plug_start=False, plug_end=False, width=5)
+    else:
+        sx0, sy = op[0] + 46, (op[1] + om[1]) / 2
+        draw_wire(s, [op, (op[0] + 22, op[1]), (sx0, sy - 3)], "red", plug_start=False, plug_end=False, width=4)
+        draw_wire(s, [om, (om[0] + 22, om[1]), (sx0, sy + 3)], "black", plug_start=False, plug_end=False, width=4)
+        g = tube["gland"]
+        sheath = rounded_path([(sx0, sy), (1772, sy), (1772, g[1]), g], 22)
+        s.path("wires", sheath, stroke="#1c1e21", sw=13)
+        s.path("wires", sheath, stroke="#8a9098", sw=10)
+        s.path("wires", sheath, stroke="#ffffff", sw=1.6, extra='opacity="0.30"')
 
     # labels -----------------------------------------------------------------
     r1 = info["R1"]
@@ -1563,18 +1616,27 @@ def build_tx_water(notrim=False):
     s.text("labels", bb.cx(28) - len(gnd) * 6.3 - 18, bb.rowy("TR1") - 19, "top + rail: not used", 10,
            "#8a877f", "end", "bold")
     s.text("labels", 1222, 286, "DC jack → screw terminal", 10, "#57606a", "middle")
-    s.text("labels", 1240, 127, "2-core round cable:  OUT → exciter", 10.5, "#57606a", "start", "bold")
+    s.text("labels", 1240, 116 if notrim else 127, "two 18 AWG wires:  OUT → exciter" if notrim else "2-core round cable:  OUT → exciter",
+           10.5, "#57606a", "start", "bold")
     s.text("labels", 1212, 333, "water side", 11, "#1f6fb2", "middle", "bold")
-    s.text("labels", 1475, 324, "3\" PVC tube, side cut-away view", 11.5, "#1f2328", "middle", "bold")
-    s.text("labels", 1420, 370, "exciter 4 Ω 25 W (40 mm)", 11, "#1f2328", "start", "bold")
-    s.text("labels", 1420, 386, "glued to the INSIDE centre of the window", 10, "#57606a", "start")
-    s.text("labels", 1420, 470, "dry air inside", 10.5, "#57606a", "start", "bold")
-    sc = tube["sachet"]
-    s.text("labels", sc[0], sc[1] - 6, "silica gel", 9, "#57606a", "middle")
-    wb = tube["window_bot"]
-    tag(s, wb[0] - 6, 548, [("4 mm clear acrylic window",)], wb, w=180)
-    cb = tube["cap_bot"]
-    tag(s, cb[0] - 30, 548, [("end cap + cable gland",)], cb, w=156)
+    if notrim:
+        s.text("labels", 1475, 324, "Printed PETG mug, side cut-away view", 11.5, "#1f2328", "middle", "bold")
+        tag(s, 1560, 390, [("exciter 4 Ω 25 W, glued inside the face",)], mug["exciter"], w=264)
+        tag(s, 1560, 354, [("rubber ring cut from a tyre tube",)], mug["rubber"], w=224)
+        tag(s, 1560, 476, [("wires sealed with epoxy",)], mug["epoxy"], w=170)
+        tag(s, 1258, 548, [("6 mm face = the speaker",)], mug["face_bot"], w=172)
+        tag(s, 1452, 548, [("twist-on lid, 2 holes of 3.2 mm",)], mug["lid_bot"], w=206)
+    else:
+        s.text("labels", 1475, 324, "3\" PVC tube, side cut-away view", 11.5, "#1f2328", "middle", "bold")
+        s.text("labels", 1420, 370, "exciter 4 Ω 25 W (40 mm)", 11, "#1f2328", "start", "bold")
+        s.text("labels", 1420, 386, "glued to the INSIDE centre of the window", 10, "#57606a", "start")
+        s.text("labels", 1420, 470, "dry air inside", 10.5, "#57606a", "start", "bold")
+        sc = tube["sachet"]
+        s.text("labels", sc[0], sc[1] - 6, "silica gel", 9, "#57606a", "middle")
+        wb = tube["window_bot"]
+        tag(s, wb[0] - 6, 548, [("4 mm clear acrylic window",)], wb, w=180)
+        cb = tube["cap_bot"]
+        tag(s, cb[0] - 30, 548, [("end cap + cable gland",)], cb, w=156)
 
     # notes --------------------------------------------------------------------
     s.rect("labels", 1408, 168, 344, 120, "#fff1f0", "#e5534b", 1.6, rx=8)
@@ -1613,8 +1675,9 @@ def build_tx_water(notrim=False):
     ]
     if notrim:
         rows = [r for r in rows if not r[0].startswith(("RV1", "jumper"))]
+        rows = [["OUT + / −", "two 18 AWG wires → exciter"] if r[0].startswith("OUT") else r for r in rows]
         rows = [["XH-M542  IN+  (yellow)", "← a12"] if r[0].startswith("XH-M542  IN+") else r for r in rows]
-    note_box(s, 1196, 584, 562, "Parts and holes (transmitter, WATER" + (", no trimmer)" if notrim else ")"),
+    note_box(s, 1196, 584, 562, "Parts and holes (transmitter, WATER" + (" / LOW, no trimmer)" if notrim else ")"),
              rows, size=11, lh=19, col2=190)
 
     port = laptop(s, 40, 838, "file:///.../pc/sender.html",
@@ -2550,7 +2613,7 @@ def placement_extra_md():
     txn = parts_md(TXN_PARTS, [
         ("XH-M542 board", "TPA3116D2 mono amplifier; its VOL knob is the volume", "off the board (see wires)"),
         ("12 V 3 A adapter + DC-jack-to-screw-terminal", "", "`+` → XH-M542 VCC +, `−` → VCC −"),
-        ("Exciter tube", "same as above", "2-core round cable from XH-M542 OUT + / −"),
+        ("Exciter mug", "4 Ω 25 W exciter glued inside the printed PETG mug (`hardware/housing/`)", "two 18 AWG wires from XH-M542 OUT + / −"),
     ])
     rxv = parts_md(RXV_PARTS, [
         ("VB-SP06 mic", "CCTV mic with built-in preamp, 12 V", "OUT → `a10`, GND → top − rail"),

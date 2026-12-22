@@ -10,7 +10,7 @@
 ## Sender (PC 1)
 
 ### পানির নিচে, trimmer ছাড়া (সবচেয়ে কম জিনিস)
-ESP32 D25 → R1 4.7 kΩ + C1 3.3 nF (filter) → C2 1 µF (DC আটকায়) → XH-M542 (12 V, VOL knob = volume) → exciter tube।
+ESP32 D25 → R1 4.7 kΩ + C1 3.3 nF (filter) → C2 1 µF (DC আটকায়) → XH-M542 (12 V, VOL knob = volume) → দুটো 18 AWG তার → [PETG mug](../../hardware/housing/README.md)-এর ভেতরের exciter।
 
 ![Sender, underwater, no trimmer](tx_water_notrim_wiring.png)
 
