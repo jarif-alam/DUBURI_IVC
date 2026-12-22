@@ -141,12 +141,13 @@ def cut():
 def mug():
     d = os.path.join(HERE, "mug", "img")
     view(halves(placed(0.0, M.assembly)), os.path.join(d, "cut.png"), (1900, 1300), (0.3, -1, 0.3), (0, 0, 1), 1.12,
-         [("Vibrating face 6 mm", (33, 0, 74), "r"), ("Exciter, glued to the face", (25, 0, 45), "r"),
-          ("2 O-rings 70 x 3", (37, 0, 8), "r"), ("Push-on lid, PG7 gland hole", (48, 0, -3), "r")])
+         [("Vibrating face 6 mm", (33, 0, 64), "r"), ("Exciter, glued to the face", (25, 0, 38), "r"),
+          ("Twist thread", (46.5, 0, 13), "r"), ("Rubber ring from a tyre tube", (43, 0, -0.6), "r"),
+          ("Lid, cable hole", (52, 0, -5), "r")])
     view(list(placed(1.0, M.assembly).values()), os.path.join(d, "exploded.png"),
          (1900, 2200), (0.6, -1, 0.5), (0, 0, 1), 1.05,
-         [("Mug (PETG)", (43, 0, 175), "r"), ("Exciter", (24, 0, 92), "r"), ("O-rings 70 x 3", (38, 0, 38), "r"),
-          ("Lid (PETG)", (48, 0, -28), "r")])
+         [("Mug (PETG)", (43, 0, 140), "r"), ("Exciter", (24, 0, 72), "r"), ("Rubber ring (tyre tube)", (43, 0, 24.5), "r"),
+          ("Twist-on lid (PETG)", (50, 0, -15), "r")])
 
 
 def closed():

@@ -317,7 +317,7 @@ Piezo আর সিল করার জিনিস একই।
 Exciter নিজে waterproof করা যায় না (epoxy লাগালে তার নড়াচড়ার অংশ আটকে যায়)। তাই exciter থাকে **শুকনো tube-এর ভেতরে**,
 একটা পাতলা জানালার ভেতরের দিকে আঠা দিয়ে লাগানো; শুধু জানালা পানি ছোঁয়, জানালাটাই speaker হয়ে যায়।
 
-**3D printer থাকলে** PVC pipe-এর বদলে [`hardware/housing/`](../hardware/housing/)-এর PETG mug বানাতে পারো (টাইট ঢাকনা, 2টা O-ring, screw নেই)।
+**3D printer থাকলে** PVC pipe-এর বদলে [`hardware/housing/`](../hardware/housing/)-এর PETG mug বানাতে পারো (ঘুরিয়ে লাগানো ঢাকনা, tyre tube-এর rubber ring, screw নেই)।
 নিচের ধাপগুলো PVC pipe-এর জন্য।
 
 1. **জানালা:** pipe-এর মুখ আর disc-এর কিনারা শিরিষ কাগজে (120) ঘষো, alcohol দিয়ে মোছো, epoxy দিয়ে disc লাগাও।

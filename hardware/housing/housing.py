@@ -44,7 +44,7 @@ SKIRT_OD = 97.6
 LID_T = 10.0
 SPIGOT_D = BORE - 0.6
 SPIGOT_H = 4.0
-GLAND_HOLE = 12.7    # PG7 cable gland
+GLAND_HOLE = 13.0    # PG7 cable gland, 12.5 mm thread
 GLAND_NUT_D = 25.0   # pocket for the PG7 nut and a socket
 GLAND_WALL = 3.5     # lid thickness left under the nut (PG7 thread is about 8 long)
 

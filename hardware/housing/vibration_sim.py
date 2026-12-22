@@ -18,10 +18,10 @@ def seg(pts,h):
         n=max(1,int(np.ceil((b-a)/hh-1e-9))); out+=list(a+(b-a)*np.arange(1,n+1)/n)
     return np.array(out)
 Rr=.30; ZL,ZH=-.30,.375
-def model(mouth=False,lidrho=1270.,mfoot=.015,face=.005,E=2e9,rho=1270.,eta=.03,wall=.008,scale=1.):
+def model(depth=.070,mouth=False,lidrho=1270.,mfoot=.015,face=.005,E=2e9,rho=1270.,eta=.03,wall=.008,scale=1.):
     ro=.045; ri=ro-wall
     rs=[0,.017,ri-.004,ri,ro,ro+.02,Rr] if not mouth else [0,.017,ri,.038,ro,ro+.02,Rr]; r=seg(rs,[.003*scale]*4+[.004*scale,.012*scale])
-    zf=.070
+    zf=depth
     zs=[ZL,-.03,-.010,.0,.020,zf-.006,zf-.002,zf,zf+face,zf+face+.02,ZH]
     z=seg(zs,[.012*scale,.004*scale,.0025*scale,.004*scale,.004*scale,.002*scale,.001*scale,.0013*scale,.004*scale,.012*scale])
     m=MeshQuad.init_tensor(r,z); c=m.p[:,m.t].mean(axis=1); R,Z=c
@@ -97,14 +97,14 @@ def run(a):
     return name,f,W.sum(),W[isf].sum(),W[side].sum(),W[back].sum(),vrms(isf),vrms(side),vrms(back),Pw,at(0,ZH),at(Rr,.0375),at(0,ZL)
 
 
-CASES={"5 mm face,  8 mm wall":dict(face=.005,wall=.008),"6 mm face,  8 mm wall":dict(face=.006,wall=.008),
-       "6 mm face, 12 mm wall":dict(face=.006,wall=.012),"7 mm face, 12 mm wall":dict(face=.007,wall=.012)}
+CASES={"5 mm face,  8 mm wall, 70 deep":dict(face=.005,wall=.008),"6 mm face, 12 mm wall, 70 deep":dict(face=.006,wall=.012),
+       "6 mm face, 12 mm wall, 60 deep":dict(face=.006,wall=.012,depth=.060),"7 mm face, 12 mm wall, 60 deep":dict(face=.007,wall=.012,depth=.060)}
 if __name__=="__main__":
     F=np.arange(1500,8751,250.)
-    J=[(n,f,dict(k,mouth=True),fx) for n,k in CASES.items() for fx in (False,True) for f in F]
+    J=[(n,f,k,fx) for n,k in CASES.items() for fx in (False,True) for f in F]
     with Pool(4) as p: R=p.map(run,J,chunksize=4)
     dB=lambda x:20*np.log10(x)
-    print("sound straight ahead, dB re the first line      LOW band   3-8.75 kHz   weakest tone | body/face speed")
+    print("sound straight ahead, dB re the first line               LOW band   3-8.75 kHz   weakest tone | body/face speed")
     ref=None
     for fx in (False,True):
         for n in CASES:
