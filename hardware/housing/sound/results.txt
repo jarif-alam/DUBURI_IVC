@@ -1,0 +1,36 @@
+stiff body at 300 Hz: 0.1163 Pa m per N, theory 0.1163
+  1500 Hz: power into the water / power far away 1.002, finer mesh +0.2 dB, more water +0.0 dB
+  3000 Hz: power into the water / power far away 1.006, finer mesh -0.0 dB, more water +0.0 dB
+  5000 Hz: power into the water / power far away 1.000, finer mesh -0.5 dB, more water -0.0 dB
+  8750 Hz: power into the water / power far away 1.002, finer mesh +0.1 dB, more water +0.0 dB
+WATER: 151 dB re 1 uPa at 1 m in front, 139 dB at 10 m in the pool, echoes and gaps included
+  WATER_1_from_amp.mp3, played straight into the receiver code: 'HELLO'
+  WATER_2_water_1m.mp3, played straight into the receiver code: 'HELLO'
+  WATER_3_pool_10m.mp3, played straight into the receiver code: 'HELLO'
+  3_pool_10m, CCTV mic that fades above 1500 Hz: 'HELLO'
+  3_pool_10m, CCTV mic that fades above 2500 Hz: 'HELLO'
+  3_pool_10m, CCTV mic that fades above 4000 Hz: 'HELLO'
+  WATER_4_pool_10m_thrusters.mp3, played straight into the receiver code: 'HELLO'
+  4_pool_10m_thrusters, CCTV mic that fades above 1500 Hz: 'HELLO'
+  4_pool_10m_thrusters, CCTV mic that fades above 2500 Hz: 'HELLO'
+  4_pool_10m_thrusters, CCTV mic that fades above 4000 Hz: 'HELLO'
+LOW: 152 dB re 1 uPa at 1 m in front, 142 dB at 10 m in the pool, echoes and gaps included
+  LOW_1_from_amp.mp3, played straight into the receiver code: 'HELLO'
+  LOW_2_water_1m.mp3, played straight into the receiver code: 'HELLO'
+  LOW_3_pool_10m.mp3, played straight into the receiver code: 'HELLO'
+  3_pool_10m, CCTV mic that fades above 1500 Hz: 'HELLO'
+  3_pool_10m, CCTV mic that fades above 2500 Hz: 'HELLO'
+  3_pool_10m, CCTV mic that fades above 4000 Hz: 'HELLO'
+  LOW_4_pool_10m_thrusters.mp3, played straight into the receiver code: 'HELLO'
+  4_pool_10m_thrusters, CCTV mic that fades above 1500 Hz: 'HELLO'
+  4_pool_10m_thrusters, CCTV mic that fades above 2500 Hz: 'HELLO'
+  4_pool_10m_thrusters, CCTV mic that fades above 4000 Hz: 'HELLO'
+LOW tones, in front at 1 m, 15 W: average 151 to 155 dB re 1 uPa over the 16 housings, weakest single tone 139
+WATER tones, in front at 1 m, 15 W: average 149 to 154 dB re 1 uPa over the 16 housings, weakest single tone 116
+packets read out of 16, at 15 W / 1.5 W / 0.15 W / 0.015 W
+  WATER  5 m  quiet pool: 15 / 16 / 16 / 9   thrusters on: 16 / 16 / 16 / 1
+  WATER 15 m  quiet pool: 15 / 15 / 13 / 3   thrusters on: 16 / 16 / 12 / 0
+  WATER 30 m  quiet pool: 16 / 16 / 16 / 3   thrusters on: 16 / 16 / 14 / 0
+  LOW    5 m  quiet pool: 16 / 16 / 16 / 16   thrusters on: 16 / 16 / 16 / 8
+  LOW   15 m  quiet pool: 16 / 16 / 16 / 16   thrusters on: 16 / 16 / 15 / 0
+  LOW   30 m  quiet pool: 16 / 16 / 16 / 16   thrusters on: 16 / 16 / 15 / 0

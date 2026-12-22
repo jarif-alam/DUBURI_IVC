@@ -19,7 +19,8 @@
 | [`mug/stl/04_gasket_template.stl`](mug/stl/04_gasket_template.stl) | এটা বসিয়ে দাগ দিয়ে rubber কাটো; পরে শিরিষ কাগজ লাগিয়ে ঢাকনার খাঁজ সমান করো |
 | [`mug/step/`](mug/step/) | আলাদা part, CAD-এ বদলাতে চাইলে |
 | [`mug.py`](mug.py) | সব মাপ এক জায়গায়। বদলে চালালে নতুন file হয় |
-| [`vibration_sim.py`](vibration_sim.py) | পানিতে বাক্স কীভাবে কাঁপে, তার simulation |
+| [`vibration_sim.py`](vibration_sim.py) | পানিতে বাক্স কীভাবে কাঁপে, তার simulation (আকার তুলনার জন্য) |
+| [`sound_sim.py`](sound_sim.py), [`sound/`](sound/) | Exciter সহ পুরো mug-এর শব্দ, পানির নিচে (নিচে দেখো) |
 | [`acrylic/`](acrylic/README.md) | বিকল্প: acrylic জানালা + 6টা rod |
 
 ## মাপ আর tolerance
@@ -51,6 +52,30 @@
 পানির চাপ ঢাকনাকে mug-এর দিকেই ঠেলে (5 m-এ ~230 N), তাই নিচে গেলে rubber আরও চেপে বসে। পুরোটার ওজন সরানো পানির চেয়ে ~25 g বেশি, তাই আস্তে ডোবে (exciter 150 g ধরে)।
 
 **পুরো body কি কাঁপে?** হ্যাঁ। Simulation-এ body কাঁপে মুখের প্রায় অর্ধেক গতিতে। Body একদম স্থির রাখতে পারলে সামনে ~2 dB বেশি শব্দ যেত। Simulation-এ exciter-কে সমান জোরের ধাক্কা ধরা হয়েছে, আসল মাপ না। তাই এটা এক design-এর সাথে আরেকটার তুলনার জন্য, আসল শব্দের পরিমাণ না।
+
+## পানির নিচে শব্দ কেমন আসে (simulation)
+
+![Waves](sound/waves.gif)
+
+![Level](sound/sound_level.png)
+
+Amp থেকে receiver পর্যন্ত পুরোটা হিসাব করা: 15 W → exciter → mug → 25×25×8 m পুলের echo → CCTV mic → firmware-এর নিজের receiver code। Exciter হিসেবে ধরা আছে [Dayton DAEX25FHE-4](https://soundimports.eu/en/dayton-audio-daex25fhe-4.html) (25 W, 4 Ω, 50.5 mm), কারণ আমাদেরটার datasheet নেই। **এটা হিসাব, পানিতে মাপা না।**
+
+| শোনো ("HELLO") | WATER | LOW |
+|---|---|---|
+| Amp থেকে যা বের হয় | [mp3](sound/WATER_1_from_amp.mp3) | [mp3](sound/LOW_1_from_amp.mp3) |
+| পানিতে, সামনে 1 m দূরে | [mp3](sound/WATER_2_water_1m.mp3) | [mp3](sound/LOW_2_water_1m.mp3) |
+| পুলে 10 m দূরে, echo সহ | [mp3](sound/WATER_3_pool_10m.mp3) | [mp3](sound/LOW_3_pool_10m.mp3) |
+| একই, পাশে thruster চলছে | [mp3](sound/WATER_4_pool_10m_thrusters.mp3) | [mp3](sound/LOW_4_pool_10m_thrusters.mp3) |
+
+সব file-এর volume সমান করা, তাই কোনটা কত জোরে সেটা শুনে বোঝা যাবে না। সংখ্যা আছে [`sound/results.txt`](sound/results.txt)-এ।
+
+- সামনে 1 m-এ গড়ে **149–155 dB re 1 µPa** (পানির dB, বাতাসের dB-র সাথে মেলানো যায় না)।
+- PETG কত শক্ত, coil কত জোরালো, এসব এলোমেলো বদলে 16টা mug দেখা হয়েছে। 5–30 m দূরে, যেকোনো দিকে ঘোরানো, একবার পাঠানো packet: 15 W-এ **LOW 96-এর মধ্যে 96**, WATER 96-এর মধ্যে 94। Firmware প্রতিটা packet দুইবার পাঠায়।
+- **LOW বেশি নির্ভরযোগ্য।** WATER-এর 8 kHz-এর উপরের কিছু tone কোনো কোনো mug-এ খুব দুর্বল।
+- 15 W-এর বদলে 1.5 W দিলেও প্রায় সব packet আসে, তাই volume কমিয়ে শুরু করো। Exciter কম গরম হবে।
+
+**যা জানা নেই:** আসল exciter-এর জোর, mic পানির নিচে কতটা শোনে, আঠা কেমন লাগল। Exciter-এর মাপ পেলে `sound_sim.py`-এর `RE ... MMAG` বদলে আবার চালাও (~4 মিনিট)।
 
 ## কী লাগবে
 
@@ -104,4 +129,8 @@ python3 hardware/housing/mug.py
 
 ```bash
 python3 hardware/housing/render.py
+```
+
+```bash
+python3 hardware/housing/sound_sim.py
 ```
