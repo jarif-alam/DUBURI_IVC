@@ -17,6 +17,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | **Circuit বানাতে (ছবি দেখে)** | [`docs/wiring/`](docs/wiring/): সব breadboard ছবি, নিচে তালিকা আছে |
 | **কোন তার কোন গর্তে, ধাপে ধাপে tick দিয়ে** | [`docs/connection_guide.html`](docs/connection_guide.html) (download করে browser-এ খোলো) |
 | **প্রতিটা জিনিসের গর্তের তালিকা (লেখায়)** | [`docs/wiring/placement.md`](docs/wiring/placement.md) |
+| **পানির নিচের exciter housing (CAD, 3D print)** | [`hardware/housing/`](hardware/housing/): STEP, STL, মাপ আর কারণ |
 | **ESP32-এ code upload করতে** | [`firmware/DuburiModem/`](firmware/DuburiModem/), নিচে "Firmware" অংশ |
 | **পাঠাতে / পেতে (PC-র page)** | [`pc/sender.html`](pc/sender.html), [`pc/receiver.html`](pc/receiver.html) |
 | **ফোন দিয়ে শুনতে** | [`pc/phone_receiver.html`](pc/phone_receiver.html) |
@@ -118,6 +119,7 @@ Chrome বা Edge-এ file খোলো → **Connect board** → ESP32-এর 
 ```
 duburi_ivc/
 ├── firmware/DuburiModem/     ESP32 code (config.h শুধু এটাই বদলাও)
+├── hardware/housing/         exciter housing: STEP, STL, DXF, CAD script
 ├── pc/                       sender.html, receiver.html, phone_receiver.html
 │   └── test/                 page-এর automatic test
 ├── docs/
