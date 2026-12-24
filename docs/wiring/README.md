@@ -19,6 +19,11 @@ ESP32 D25 → R1 4.7 kΩ + C1 3.3 nF (filter) → C2 1 µF (DC আটকায�
 
 ![Sender, underwater](tx_water_wiring.png)
 
+### গান বাজাতে (ESP32 ছাড়া)
+Phone-এর 3.5 mm plug → দুটো 4.7 kΩ (left আর right মেলায়) → C2 1 µF → XH-M542 → exciter। Sender-এর board-এ শুধু একটা resistor যোগ হয়।
+
+![Music from a phone](tx_music_wiring.png)
+
 ### বাতাসে
 ESP32 D25 → filter + RV1 → PAM8403 (5 V) → 4 Ω speaker।
 

@@ -9,6 +9,7 @@ Writes (next to this file):
     rx_wiring.svg / .png        receiver node (PC 2 side), AIR mode
     system_overview.svg / .png  the whole link
     tx_water_wiring.svg / .png  transmitter, underwater (WATER mode): XH-M542 + exciter tube
+    tx_music_wiring.svg / .png  the same amplifier playing music from a phone, no ESP32
     tx_water_notrim_wiring.svg / .png  same, without the RV1 trimmer (XH-M542 VOL knob = volume)
     rx_water_wiring.svg / .png  receiver, underwater (WATER mode): piezo hydrophone + LM358
     placement.md                part-by-part hole list + wire list
@@ -1693,6 +1694,135 @@ def build_tx_water(notrim=False):
 
 
 # ---------------------------------------------------------------------------
+# Music: the same board and amplifier, fed by a phone instead of the ESP32
+# ---------------------------------------------------------------------------
+TXP_PARTS = TX_PARTS[:3] + [("R2", "resistor", "4.7 kΩ", ["yellow", "violet", "red", "gold"], {"1": "d2", "2": "d8"})]
+TXP_WIRES = [("AUX.L", "a4", "white", "left channel (plug tip)"), ("AUX.R", "a2", "green", "right channel (plug ring)"),
+             ("AUX.G", "TR2-2", "black", "phone ground (plug sleeve)")] + TXN_WIRES[2:]
+TXP_OFF = ["AUX.L", "AUX.R", "AUX.G"] + TXW_OFF[2:]
+TXP_NETS = [{"AUX.L", "R1.1"}, {"AUX.R", "R2.1"}, {"R1.2", "R2.2", "C1.1", "C2.1"}, {"C2.2", "XH.IN+"},
+            {"AUX.G", "C1.2", "XH.IN−", "XH.VCC−", "DC12.−"}] + TXN_NETS[4:]
+
+
+def phone(s, x, y, w=190, h=370):
+    """Phone playing music, 3.5 mm plug in its lower edge. Returns the cable end of the plug."""
+    s.rect("parts", x + 4, y + 6, w, h, "#000", rx=24, extra='opacity="0.12"')
+    s.rect("parts", x, y, w, h, "#22262c", "#101215", 1.2, rx=24)
+    s.rect("parts", x + 10, y + 12, w - 20, h - 24, "#f7f9fc", rx=15)
+    cx = x + w / 2
+    s.rect("parts", cx - 52, y + 56, 104, 104, "#dbe8f8", rx=12)
+    s.circle("parts", cx - 16, y + 124, 11, "#2f62c9")
+    s.circle("parts", cx + 22, y + 116, 11, "#2f62c9")
+    s.path("parts", f"M {cx - 7:.1f} {y + 124:.1f} V {y + 86:.1f} L {cx + 31:.1f} {y + 78:.1f} V {y + 116:.1f}", stroke="#2f62c9", sw=5)
+    s.text("parts", cx, y + 190, "Your song", 14, "#1f2328", "middle", "bold")
+    s.rect("parts", x + 32, y + 210, w - 64, 5, "#d0d7de", rx=2)
+    s.rect("parts", x + 32, y + 210, (w - 64) * 0.4, 5, "#2f62c9", rx=2)
+    s.path("parts", f"M {cx - 11:.1f} {y + 238:.1f} L {cx + 15:.1f} {y + 253:.1f} L {cx - 11:.1f} {y + 268:.1f} Z", fill="#1f2328")
+    s.text("parts", cx, y + 306, "phone volume: half", 10, "#57606a", "middle")
+    s.text("parts", cx, y + 322, "equaliser: bass down", 10, "#57606a", "middle")
+    s.rect("parts", cx - 5, y + h, 10, 7, "#c3c8ce", "#7a8087", 0.8)
+    s.rect("parts", cx - 10, y + h + 7, 20, 34, "#2b2f35", "#111", 1, rx=4)
+    return cx, y + h + 41
+
+
+def aux_plug(s, x, y):
+    """Close-up of a 3-pole 3.5 mm plug, tip to the right."""
+    s.rect("parts", x, y - 19, 92, 38, "#2b2f35", "#111", 1, rx=7)
+    metal, edge = "#ccd1d7", "#7a8087"
+    s.rect("parts", x + 92, y - 11, 74, 22, metal, edge, 1)
+    s.rect("parts", x + 166, y - 11, 5, 22, "#15171a")
+    s.rect("parts", x + 171, y - 11, 34, 22, metal, edge, 1)
+    s.rect("parts", x + 205, y - 11, 5, 22, "#15171a")
+    s.path("parts", f"M {x + 210} {y - 11} H {x + 226} L {x + 232} {y - 7} L {x + 248} {y - 10} L {x + 262} {y} L {x + 248} {y + 10} "
+                    f"L {x + 232} {y + 7} L {x + 226} {y + 11} H {x + 210} Z", fill=metal, stroke=edge)
+    return dict(G=(x + 130, y + 8), R=(x + 188, y + 8), L=(x + 238, y + 5))
+
+
+def build_tx_music():
+    s = Svg(*CANVAS)
+    bb = Breadboard(BBX, BBY)
+    bb.draw(s)
+    title(s, "DUBURI amplifier playing MUSIC from a phone (no ESP32)",
+          "Phone 3.5 mm plug → two 4.7 kΩ resistors join left and right → C2 → XH-M542 amplifier → exciter.")
+    info = draw_board_parts(s, bb, TXP_PARTS)
+    H = lambda h: bb.xy(h)
+    xh = xh_m542(s, 640, 100, 390, 160, [bb.cx(13), bb.cx(15)], (130, 152), (200, 222))
+    dc = dc_terminal(s, 1120, 200, 217)
+    wall_adapter(s, 1280, 162, dc["jack"], label="12 V 3 A")
+    mug = petg_mug(s, 1272, 430)
+    water_lines(s, 1172, 1262, 340, 520)
+
+    # phone cable: one sheath, three wires at the breadboard
+    px, py = phone(s, 100, 330)
+    a4, a2, t2 = H("a4"), H("a2"), H("TR2-2")
+    draw_wire(s, orth((378, 474), [("v", 262), ("h", a4[0])], a4), "white", plug_start=False)
+    draw_wire(s, orth((392, 474), [("v", t2[1])], t2), "black", plug_start=False)
+    draw_wire(s, orth((406, 474), [("v", a2[1])], a2), "green", plug_start=False)
+    d = rounded_path([(px, py), (px, 790), (392, 790), (392, 480)], 22)
+    s.path("wires", d, stroke="#1b1d20", sw=13)
+    s.path("wires", d, stroke="#3d4248", sw=10)
+    s.rect("wires", 370, 470, 44, 20, "#1b1d20", "#000", 1, rx=5)
+    # amplifier side: same as the modem sender
+    draw_wire(s, [xh["IN+"], H("a12")], "yellow")
+    draw_wire(s, [xh["IN−"], H("TR2-15")], "black")
+    vp, vm = xh["VCC+"], xh["VCC−"]
+    draw_wire(s, [vp, dc["+"]], "red", plug_start=False, plug_end=False)
+    draw_wire(s, [(vm[0], vm[1] - 5), dc["−"]], "black", plug_start=False, plug_end=False)
+    t29 = H("TR2-29")
+    draw_wire(s, orth((vm[0], vm[1] + 5), [("h", t29[0]), ("v", t29[1])]), "black", plug_start=False)
+    for p, q, x, col in ((xh["OUT+"], mug["plus"], 1784, "red"), (xh["OUT−"], mug["minus"], 1770, "black")):
+        draw_wire(s, orth(p, [("h", x), ("v", q[1])], q), col, plug_start=False, plug_end=False, width=5)
+
+    # labels
+    r1, r2, c1, c2 = (info[k] for k in ("R1", "R2", "C1", "C2"))
+    tag(s, bb.cx(5), bb.rowy("g"), [("R1, R2  4.7 kΩ",), ("yellow-violet-red-gold", "#57606a")], (r2[0], r2[1] + 7))
+    tag(s, bb.cx(11), bb.rowy("i") + 4, [("C1  3.3 nF",), ("marked 332, can stay", "#57606a")], (c1[0] + 4, c1[1] + 10))
+    tag(s, bb.cx(16) + 6, bb.rowy("g") - 4, [("C2  1 µF",), ("ceramic, marked 105", "#57606a")], (c2[0] + 4, c2[1] + 9))
+    s.text("labels", bb.cx(28), bb.rowy("TR1") - 19, "top − rail = GND", 10, "#2f62c9", "end", "bold")
+    s.text("labels", 366, 340, "left", 10.5, "#57606a", "end", "bold")
+    s.text("labels", 411, 436, "right", 9.5, "#16733a", "start", "bold")
+    s.text("labels", 366, 460, "ground", 10.5, "#1f2328", "end", "bold")
+    s.text("labels", 1222, 286, "DC jack → screw terminal", 10, "#57606a", "middle")
+    s.text("labels", 1240, 116, "two 18 AWG wires:  OUT → exciter", 10.5, "#57606a", "start", "bold")
+    s.text("labels", 1212, 333, "water or air", 11, "#1f6fb2", "middle", "bold")
+    s.text("labels", 1475, 324, "Printed PETG mug, side cut-away view", 11.5, "#1f2328", "middle", "bold")
+    tag(s, 1560, 372, [("exciter 4 Ω 25 W, glued inside the face",)], mug["exciter"], w=264)
+    tag(s, 1560, 492, [("In air: stick it on a wooden box or table",), ("instead of the mug, for more bass", "#57606a")], w=280)
+    s.text("labels", 60, 862, "3.5 mm plug (3-pole), close up", 12, "#1f2328", "start", "bold")
+    pl = aux_plug(s, 60, 906)
+    tag(s, 130, 966, [("sleeve = ground",), ("→ − rail", "#57606a")], pl["G"], w=116)
+    tag(s, 244, 966, [("ring = right",), ("→ a2", "#57606a")], pl["R"], w=92)
+    tag(s, 346, 966, [("tip = left",), ("→ a4", "#57606a")], pl["L"], w=88)
+    s.text("labels", 60, 1010, "Wire colours differ between cables: check each one", 10, "#57606a", "start")
+    s.text("labels", 60, 1025, "against the plug with a multimeter (beep test).", 10, "#57606a", "start")
+
+    # notes
+    s.rect("labels", 1408, 168, 344, 120, "#fff1f0", "#e5534b", 1.6, rx=8)
+    s.text("labels", 1424, 194, "12 V supply only, VOL knob low", 14, "#c62828", "start", "bold")
+    for k, t in enumerate(("VOL too high: ≈30 W, burns the exciter.", "Never 4S battery direct, 19 V or 24 V.",
+                           "Put a 1 A fuse in the 12 V + wire.", "Check + / − before switching on.")):
+        s.text("labels", 1424, 216 + 18 * k, t, 12, "#8a1c1c", "start", "normal" if k else "bold")
+    s.rect("labels", 440, 724, 724, 78, "#fff1f0", "#e5534b", 1.6, rx=8)
+    s.text("labels", 458, 752, "OUT terminals: never connect either to GND or to the phone.", 14, "#c62828", "start", "bold")
+    s.text("labels", 458, 779, "OUT wires go straight to the exciter, never through the breadboard (up to 3 A).", 12.5, "#8a1c1c",
+           "start", "bold")
+    note_box(s, 440, 818, 724, "How to play", [
+        "1. VOL knob fully down, phone volume at half, then switch the 12 V on.",
+        "2. Start the song and raise VOL slowly. Crackling sound = too loud, turn it back.",
+        "3. Touch the exciter after a minute. Too hot to hold = turn it down or stop.",
+        "4. Turn the bass down on the phone: low notes heat the exciter and hardly come out of the mug.",
+        "5. Back to the modem: unplug the phone wires, then ESP32 D25 → a4 and ESP32 GND → top − rail. R2 can stay.",
+    ], size=11.5, lh=20)
+    note_box(s, 1196, 584, 562, "Parts and holes (music)", [
+        ["Phone left  (white)", "→ a4"], ["Phone right  (green)", "→ a2"], ["Phone ground  (black)", "→ top − rail, col 2"],
+        ["R1  4.7 kΩ", "c4 ↔ c8"], ["R2  4.7 kΩ  (new)", "d2 ↔ d8"], ["C1  3.3 nF  (332)", "a8 ↔ top − rail"],
+        ["C2  1 µF  (105)", "b8 ↔ b12"], ["XH-M542  IN+  (yellow)", "← a12"], ["XH-M542  IN−  (black)", "→ top − rail, col 15"],
+        ["12 V 3 A adapter", "→ VCC + / VCC −"], ["XH-M542  VCC−  (black)", "→ top − rail, col 29"],
+        ["OUT + / −", "two 18 AWG wires → exciter"]], size=11, lh=19, col2=190)
+    return s
+
+
+# ---------------------------------------------------------------------------
 # Receiver, underwater: piezo hydrophone + 2-stage LM358 preamp on an 830-point board
 # ---------------------------------------------------------------------------
 BBX_W, BBY_W = 40.0, 400.0
@@ -2784,6 +2914,7 @@ def main():
     check(RX_PARTS, RX_WIRES, rx_off, RX_NETS, "receiver")
     check(TXW_PARTS, TXW_WIRES, TXW_OFF, TXW_NETS, "transmitter WATER", multi=TXW_MULTI)
     check(TXN_PARTS, TXN_WIRES, TXW_OFF, TXN_NETS, "transmitter WATER, no trimmer", multi=TXW_MULTI)
+    check(TXP_PARTS, TXP_WIRES, TXP_OFF, TXP_NETS, "music from a phone", multi=TXW_MULTI)
     check_rail_830()
     check(RXW_PARTS, RXW_WIRES, RXW_OFF, RXW_NETS, "receiver WATER", board=board_830())
     check(RXM_PARTS, RXM_WIRES, RXM_OFF, RXM_NETS, "receiver WATER (MAX9814)")
@@ -2794,7 +2925,8 @@ def main():
     for name, builder in (("tx_wiring", build_tx), ("rx_wiring", build_rx),
                           ("system_overview", build_overview),
                           ("tx_water_wiring", build_tx_water),
-                          ("tx_water_notrim_wiring", lambda: build_tx_water(notrim=True)), ("rx_water_wiring", build_rx_water),
+                          ("tx_water_notrim_wiring", lambda: build_tx_water(notrim=True)),
+                          ("tx_music_wiring", build_tx_music), ("rx_water_wiring", build_rx_water),
                           ("rx_water_max9814_wiring", build_rx_water_max9814),
                           ("rx_vbsp06_wiring", build_rx_vbsp06),
                           ("rx_vbsp06_lm386_wiring", build_rx_vbsp06_lm386)):
