@@ -213,11 +213,11 @@ Microphone → "Audio enhancements" বন্ধ করো (কিছু ল্�
 Files/Downloads থেকে html খুললে mic পাওয়া যায় না (iPhone-এ তো JavaScript-ই চলে না)। তাই page-টা link থেকে খোলো:
 
 * **এখনই চলবে এমন link** (GitHub-এর public file, raw.githack দিয়ে https-এ):
-  `https://raw.githack.com/jarifalamclaude-max/DUBURI_IVC/text-modem-air-water/pc/phone_receiver.html`
+  `https://raw.githack.com/jarif-alam/DUBURI_IVC/text-modem-air-water/pc/phone_receiver.html`
   প্রথমবার একটা "One more step" পাতা আসে → **Open the page** চাপো।
 * **স্থায়ী নিজের link (GitHub Pages, একবার চালু করতে হয়):** GitHub-এ repo → **Settings → Pages** →
   Source: *Deploy from a branch* → Branch: `text-modem-air-water` (বা `main`), folder `/ (root)` → **Save**।
-  1–2 মিনিট পর: `https://jarifalamclaude-max.github.io/DUBURI_IVC/pc/phone_receiver.html`
+  1–2 মিনিট পর: `https://jarif-alam.github.io/DUBURI_IVC/pc/phone_receiver.html`
 
 **ব্যবহার:**
 1. Android-এ **Chrome**, iPhone-এ **Safari** দিয়ে link খোলো।
