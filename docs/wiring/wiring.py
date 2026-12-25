@@ -10,6 +10,7 @@ Writes (next to this file):
     system_overview.svg / .png  the whole link
     tx_water_wiring.svg / .png  transmitter, underwater (WATER mode): XH-M542 + exciter tube
     tx_music_wiring.svg / .png  the same amplifier playing music from a phone, no ESP32
+    earphone_cut.svg / .png  which half of a cut earphone cable to keep, and what each wire is
     tx_water_notrim_wiring.svg / .png  same, without the RV1 trimmer (XH-M542 VOL knob = volume)
     rx_water_wiring.svg / .png  receiver, underwater (WATER mode): piezo hydrophone + LM358
     placement.md                part-by-part hole list + wire list
@@ -50,7 +51,7 @@ WIRE = {"red": ("#e53935", "#9e1f1c"), "black": ("#2e2e2e", "#0d0d0d"),
         "orange": ("#f39c12", "#a86400"), "yellow": ("#f7d438", "#a68a10"),
         "green": ("#2fb35a", "#16733a"), "blue": ("#1e63c6", "#0f3a7a"),
         "grey": ("#505860", "#24282c"), "white": ("#f4f4f4", "#9a9ea4"),
-        "violet": ("#8e44ad", "#5b2370")}
+        "violet": ("#8e44ad", "#5b2370"), "copper": ("#d08a4e", "#7a431a")}
 RAILS = ("TR1", "TR2", "BR1", "BR2")
 ALL_ROWS = ROWS_TOP + ROWS_BOT
 
@@ -1697,8 +1698,8 @@ def build_tx_water(notrim=False):
 # Music: the same board and amplifier, fed by a phone instead of the ESP32
 # ---------------------------------------------------------------------------
 TXP_PARTS = TX_PARTS[:3] + [("R2", "resistor", "4.7 kΩ", ["yellow", "violet", "red", "gold"], {"1": "d2", "2": "d8"})]
-TXP_WIRES = [("AUX.L", "a4", "white", "left channel (plug tip)"), ("AUX.R", "a2", "green", "right channel (plug ring)"),
-             ("AUX.G", "TR2-2", "black", "phone ground (plug sleeve)")] + TXN_WIRES[2:]
+TXP_WIRES = [("AUX.L", "a4", "green", "left channel (plug tip)"), ("AUX.R", "a2", "red", "right channel (plug ring)"),
+             ("AUX.G", "TR2-2", "copper", "phone ground (plug sleeve)")] + TXN_WIRES[2:]
 TXP_OFF = ["AUX.L", "AUX.R", "AUX.G"] + TXW_OFF[2:]
 TXP_NETS = [{"AUX.L", "R1.1"}, {"AUX.R", "R2.1"}, {"R1.2", "R2.2", "C1.1", "C2.1"}, {"C2.2", "XH.IN+"},
             {"AUX.G", "C1.2", "XH.IN−", "XH.VCC−", "DC12.−"}] + TXN_NETS[4:]
@@ -1725,17 +1726,20 @@ def phone(s, x, y, w=190, h=370):
     return cx, y + h + 41
 
 
-def aux_plug(s, x, y):
-    """Close-up of a 3-pole 3.5 mm plug, tip to the right."""
+def aux_plug(s, x, y, mic=False):
+    """Close-up of a 3.5 mm plug, tip to the right: 3-pole, or 4-pole with a microphone contact."""
     s.rect("parts", x, y - 19, 92, 38, "#2b2f35", "#111", 1, rx=7)
     metal, edge = "#ccd1d7", "#7a8087"
-    s.rect("parts", x + 92, y - 11, 74, 22, metal, edge, 1)
-    s.rect("parts", x + 166, y - 11, 5, 22, "#15171a")
-    s.rect("parts", x + 171, y - 11, 34, 22, metal, edge, 1)
-    s.rect("parts", x + 205, y - 11, 5, 22, "#15171a")
-    s.path("parts", f"M {x + 210} {y - 11} H {x + 226} L {x + 232} {y - 7} L {x + 248} {y - 10} L {x + 262} {y} L {x + 248} {y + 10} "
-                    f"L {x + 232} {y + 7} L {x + 226} {y + 11} H {x + 210} Z", fill=metal, stroke=edge)
-    return dict(G=(x + 130, y + 8), R=(x + 188, y + 8), L=(x + 238, y + 5))
+    at, x1 = {}, x + 92
+    for name, w in ((("M", 50), ("G", 28), ("R", 28)) if mic else (("G", 74), ("R", 34))):
+        s.rect("parts", x1, y - 11, w, 22, metal, edge, 1)
+        s.rect("parts", x1 + w, y - 11, 5, 22, "#15171a")
+        at[name] = (x1 + w / 2, y + 8)
+        x1 += w + 5
+    s.path("parts", f"M {x1} {y - 11} H {x1 + 16} L {x1 + 22} {y - 7} L {x1 + 38} {y - 10} L {x1 + 52} {y} L {x1 + 38} {y + 10} "
+                    f"L {x1 + 22} {y + 7} L {x1 + 16} {y + 11} H {x1} Z", fill=metal, stroke=edge)
+    at["L"] = (x1 + 28, y + 5)
+    return at
 
 
 def build_tx_music():
@@ -1755,9 +1759,9 @@ def build_tx_music():
     # phone cable: one sheath, three wires at the breadboard
     px, py = phone(s, 100, 330)
     a4, a2, t2 = H("a4"), H("a2"), H("TR2-2")
-    draw_wire(s, orth((378, 474), [("v", 262), ("h", a4[0])], a4), "white", plug_start=False)
-    draw_wire(s, orth((392, 474), [("v", t2[1])], t2), "black", plug_start=False)
-    draw_wire(s, orth((406, 474), [("v", a2[1])], a2), "green", plug_start=False)
+    draw_wire(s, orth((378, 474), [("v", 262), ("h", a4[0])], a4), "green", plug_start=False)
+    draw_wire(s, orth((392, 474), [("v", t2[1])], t2), "copper", plug_start=False)
+    draw_wire(s, orth((406, 474), [("v", a2[1])], a2), "red", plug_start=False)
     d = rounded_path([(px, py), (px, 790), (392, 790), (392, 480)], 22)
     s.path("wires", d, stroke="#1b1d20", sw=13)
     s.path("wires", d, stroke="#3d4248", sw=10)
@@ -1779,9 +1783,9 @@ def build_tx_music():
     tag(s, bb.cx(11), bb.rowy("i") + 4, [("C1  3.3 nF",), ("marked 332, can stay", "#57606a")], (c1[0] + 4, c1[1] + 10))
     tag(s, bb.cx(16) + 6, bb.rowy("g") - 4, [("C2  1 µF",), ("ceramic, marked 105", "#57606a")], (c2[0] + 4, c2[1] + 9))
     s.text("labels", bb.cx(28), bb.rowy("TR1") - 19, "top − rail = GND", 10, "#2f62c9", "end", "bold")
-    s.text("labels", 366, 340, "left", 10.5, "#57606a", "end", "bold")
-    s.text("labels", 411, 436, "right", 9.5, "#16733a", "start", "bold")
-    s.text("labels", 366, 460, "ground", 10.5, "#1f2328", "end", "bold")
+    s.text("labels", 366, 340, "left", 10.5, "#16733a", "end", "bold")
+    s.text("labels", 411, 436, "right", 9.5, "#9e1f1c", "start", "bold")
+    s.text("labels", 366, 460, "ground", 10.5, "#7a431a", "end", "bold")
     s.text("labels", 1222, 286, "DC jack → screw terminal", 10, "#57606a", "middle")
     s.text("labels", 1240, 116, "two 18 AWG wires:  OUT → exciter", 10.5, "#57606a", "start", "bold")
     s.text("labels", 1212, 333, "water or air", 11, "#1f6fb2", "middle", "bold")
@@ -1814,11 +1818,104 @@ def build_tx_music():
         "5. Back to the modem: unplug the phone wires, then ESP32 D25 → a4 and ESP32 GND → top − rail. R2 can stay.",
     ], size=11.5, lh=20)
     note_box(s, 1196, 584, 562, "Parts and holes (music)", [
-        ["Phone left  (white)", "→ a4"], ["Phone right  (green)", "→ a2"], ["Phone ground  (black)", "→ top − rail, col 2"],
+        ["Phone left  (green)", "→ a4"], ["Phone right  (red)", "→ a2"], ["Phone ground  (copper)", "→ top − rail, col 2"],
         ["R1  4.7 kΩ", "c4 ↔ c8"], ["R2  4.7 kΩ  (new)", "d2 ↔ d8"], ["C1  3.3 nF  (332)", "a8 ↔ top − rail"],
         ["C2  1 µF  (105)", "b8 ↔ b12"], ["XH-M542  IN+  (yellow)", "← a12"], ["XH-M542  IN−  (black)", "→ top − rail, col 15"],
         ["12 V 3 A adapter", "→ VCC + / VCC −"], ["XH-M542  VCC−  (black)", "→ top − rail, col 29"],
         ["OUT + / −", "two 18 AWG wires → exciter"]], size=11, lh=19, col2=190)
+    return s
+
+
+def build_earphone_cut():
+    """Which half of a cut earphone cable to keep, and what each wire inside is."""
+    s = Svg(1800, 1190)
+    good, bad = "#1a7f37", "#c62828"
+    title(s, "Cutting an old earphone for the amplifier: what to keep, what to throw away",
+          "You need the half with the metal plug. Inside it are 3 to 5 thin wires; the music needs left, right and ground.")
+    # --- 1: where to cut
+    s.rect("bg", 40, 100, 500, 300, "#fff1f0", "#e5534b", 1.4, rx=12)
+    s.rect("bg", 580, 100, 1180, 300, "#eefaf0", "#2da44e", 1.4, rx=12)
+    s.text("labels", 64, 132, "✗  THROW AWAY: the ear side", 17, bad, "start", "bold")
+    s.text("labels", 604, 132, "✓  KEEP: the plug side, as long as you can", 17, good, "start", "bold")
+
+    def cable(pts, sw=9):
+        d = rounded_path(pts, 26)
+        s.path("wires", d, stroke="#1b1d20", sw=sw)
+        s.path("wires", d, stroke="#4a5058", sw=sw - 3)
+    for y in (195, 335):
+        cable([(150, y), (330, y), (330, 265), (420, 265)], 7)
+        s.rect("top", 118, y - 9, 40, 18, "#2b2f35", "#111", 1, rx=6)
+        s.circle("top", 108, y, 24, "#f4f4f4", "#8e959f", 1.4)
+        s.circle("top", 96, y, 14, "#c9ced6", "#8e959f", 1)
+    s.rect("top", 216, 322, 58, 26, "#2b2f35", "#111", 1, rx=8)
+    s.circle("top", 245, 335, 6, "#8e959f")
+    s.text("labels", 245, 370, "mic button (not on every earphone)", 10.5, "#57606a", "middle")
+    s.rect("top", 392, 253, 44, 24, "#2b2f35", "#111", 1, rx=6)
+    s.text("labels", 414, 240, "two ear wires", 10.5, "#57606a", "middle")
+    s.text("labels", 414, 296, "join here", 10.5, "#57606a", "middle")
+    cable([(430, 265), (548, 265)])
+    cable([(572, 265), (1290, 265)])
+    s.line("labels", 560, 108, 560, 392, bad, 3, 'stroke-dasharray="9 7"')
+    s.rect("labels", 482, 172, 156, 44, "#ffffff", bad, 1.6, rx=8)
+    s.text("labels", 560, 199, "✂  CUT HERE", 15, bad, "middle", "bold")
+    aux_plug(s, 1284, 265)
+    s.text("labels", 1430, 312, "metal plug, do not cut it", 12.5, "#1f2328", "middle", "bold")
+    s.text("labels", 930, 305, "one thick cable: all the wires are inside", 12.5, "#57606a", "middle")
+
+    # --- 2: what comes out
+    def panel(x, head, sub, mic, rows, foot):
+        s.rect("bg", x, 424, 850, 412, "#f6f8fa", "#d0d7de", 1.4, rx=12)
+        s.text("labels", x + 24, 456, head, 16, "#1f2328", "start", "bold")
+        s.text("labels", x + 24, 477, sub, 12, "#57606a")
+        at = aux_plug(s, x + 34, 528, mic)
+        names = dict(L="left", R="right", G="ground", M="mic")
+        for k, p in at.items():
+            tx = p[0] + (dict(L=24, R=14, G=-10, M=-24) if mic else dict(L=14, R=4, G=-4))[k]
+            s.line("labels", p[0], p[1] + 4, tx, 560, "#555b63", 1.1)
+            s.text("labels", tx, 575, names[k], 11.5, "#1f2328", "middle", "bold")
+        y0 = 622
+        cy = y0 + (len(rows) - 1) * 23
+        d = f"M {x + 30} {cy} H {x + 126}"
+        s.path("wires", d, stroke="#1b1d20", sw=24)
+        s.path("wires", d, stroke="#4a5058", sw=20)
+        for k, (col, colour, what, where, use) in enumerate(rows):
+            y = y0 + 46 * k
+            main, dark = WIRE[col]
+            c = f"M {x + 128} {cy + (k - (len(rows) - 1) / 2) * 5:.1f} C {x + 180} {cy} {x + 180} {y} {x + 236} {y} H {x + 270}"
+            s.path("wires", c, stroke=dark, sw=7)
+            s.path("wires", c, stroke=main, sw=4.6)
+            s.rect("labels", x + 282, y - 18, 544, 36, "#eefaf0" if use else "#fff1f0", "#2da44e" if use else "#e5534b", 1.2, rx=7)
+            s.text("labels", x + 296, y + 5, "✓" if use else "✗", 16, good if use else bad, "start", "bold")
+            s.text("labels", x + 322, y + 5, what, 13.5, "#1f2328", "start", "bold")
+            s.text("labels", x + 408, y + 5, colour, 11.5, "#57606a")
+            s.text("labels", x + 814, y + 5, where, 13, good if use else bad, "end", "bold")
+        s.text("labels", x + 24, 820, foot, 12, "#1f2328", "start", "bold")
+    L = ("green", "often green or blue", "Left", "→ a4", True)
+    R = ("red", "often red", "Right", "→ a2", True)
+    G = ("copper", "often bare copper colour", "Ground", "→ top − rail", True)
+    panel(40, "Earphone WITHOUT mic: 3 wires", "The plug has 2 black lines.", False, [L, R, G],
+          "4 wires came out? Two of them are ground: twist those two together.")
+    panel(910, "Earphone WITH mic: 4 wires", "The plug has 3 black lines.", True,
+          [L, R, G, ("white", "often white, any other colour", "Mic", "not used: tape it", False)],
+          "5 wires came out? Two of them are ground: twist those two together.")
+
+    # --- 3: preparing the ends
+    note_box(s, 40, 860, 850, "Before you connect them", [
+        "1. The colour on each wire is varnish. It blocks electricity.",
+        "2. Rub the last 1 cm of each wire with fine sandpaper until it shines.",
+        "3. Put a little solder on it, then solder it to a jumper wire or pin.",
+        "4. Cover each joint with tape so that no two wires touch.",
+        "5. Plug it into a laptop, PC or phone. Never cut a phone adapter.",
+    ], size=13, lh=25)
+    note_box(s, 910, 860, 850, "Colours differ between brands: check with a multimeter (beep mode)", [
+        "1. One probe on the plug, the other on a wire. It beeps = that wire belongs to that part.",
+        "2. Tip of the plug = left.   First ring after the tip = right.",
+        "3. Without mic: the long part at the back = ground.",
+        "4. With mic: second ring = ground, the part at the back = mic (nearly all phones).",
+        "5. Trust the beep, not the colour.",
+    ], size=13, lh=25)
+    s.text("labels", 40, 1070, "a4, a2 and the top − rail are holes on the breadboard: see the music picture (tx_music_wiring.png).", 12, "#57606a")
+    s.h = 1090
     return s
 
 
@@ -2926,7 +3023,8 @@ def main():
                           ("system_overview", build_overview),
                           ("tx_water_wiring", build_tx_water),
                           ("tx_water_notrim_wiring", lambda: build_tx_water(notrim=True)),
-                          ("tx_music_wiring", build_tx_music), ("rx_water_wiring", build_rx_water),
+                          ("tx_music_wiring", build_tx_music), ("earphone_cut", build_earphone_cut),
+                          ("rx_water_wiring", build_rx_water),
                           ("rx_water_max9814_wiring", build_rx_water_max9814),
                           ("rx_vbsp06_wiring", build_rx_vbsp06),
                           ("rx_vbsp06_lm386_wiring", build_rx_vbsp06_lm386)):

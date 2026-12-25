@@ -672,14 +672,14 @@
 <path d="M 1280.0 208.0 L 1261.0 208.0 Q 1250.0 208.0 1239.0 208.2 L 1228.0 208.5" fill="none" stroke="#2a2c30" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="1198.0" y="201.5" width="30.0" height="14.0" rx="3.0" fill="#2a2c30" stroke="#0d0d0d" stroke-width="1" />
 <rect x="1192.0" y="204.5" width="8.0" height="8.0" rx="1.0" fill="#c3c8ce" stroke="#7a8087" stroke-width="0.8" />
-<path d="M 378.0 474.0 L 378.0 274.0 Q 378.0 262.0 390.0 262.0 L 531.4 262.0 Q 543.4 262.0 543.4 274.0 L 543.4 379.2" fill="none" stroke="#9a9ea4" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round" />
-<path d="M 378.0 474.0 L 378.0 274.0 Q 378.0 262.0 390.0 262.0 L 531.4 262.0 Q 543.4 262.0 543.4 274.0 L 543.4 379.2" fill="none" stroke="#f4f4f4" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 378.0 474.0 L 378.0 274.0 Q 378.0 262.0 390.0 262.0 L 531.4 262.0 Q 543.4 262.0 543.4 274.0 L 543.4 379.2" fill="none" stroke="#16733a" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 378.0 474.0 L 378.0 274.0 Q 378.0 262.0 390.0 262.0 L 531.4 262.0 Q 543.4 262.0 543.4 274.0 L 543.4 379.2" fill="none" stroke="#2fb35a" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" />
 <path d="M 378.0 474.0 L 378.0 274.0 Q 378.0 262.0 390.0 262.0 L 531.4 262.0 Q 543.4 262.0 543.4 274.0 L 543.4 379.2" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.30"/>
-<path d="M 392.0 474.0 L 392.0 356.0 Q 392.0 344.0 404.0 344.0 L 499.4 344.0" fill="none" stroke="#0d0d0d" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round" />
-<path d="M 392.0 474.0 L 392.0 356.0 Q 392.0 344.0 404.0 344.0 L 499.4 344.0" fill="none" stroke="#2e2e2e" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 392.0 474.0 L 392.0 356.0 Q 392.0 344.0 404.0 344.0 L 499.4 344.0" fill="none" stroke="#7a431a" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 392.0 474.0 L 392.0 356.0 Q 392.0 344.0 404.0 344.0 L 499.4 344.0" fill="none" stroke="#d08a4e" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" />
 <path d="M 392.0 474.0 L 392.0 356.0 Q 392.0 344.0 404.0 344.0 L 499.4 344.0" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.30"/>
-<path d="M 406.0 474.0 L 406.0 391.2 Q 406.0 379.2 418.0 379.2 L 499.4 379.2" fill="none" stroke="#16733a" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round" />
-<path d="M 406.0 474.0 L 406.0 391.2 Q 406.0 379.2 418.0 379.2 L 499.4 379.2" fill="none" stroke="#2fb35a" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 406.0 474.0 L 406.0 391.2 Q 406.0 379.2 418.0 379.2 L 499.4 379.2" fill="none" stroke="#9e1f1c" stroke-width="8.4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 406.0 474.0 L 406.0 391.2 Q 406.0 379.2 418.0 379.2 L 499.4 379.2" fill="none" stroke="#e53935" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round" />
 <path d="M 406.0 474.0 L 406.0 391.2 Q 406.0 379.2 418.0 379.2 L 499.4 379.2" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.30"/>
 <path d="M 195.0 741.0 L 195.0 768.0 Q 195.0 790.0 217.0 790.0 L 370.0 790.0 Q 392.0 790.0 392.0 768.0 L 392.0 480.0" fill="none" stroke="#1b1d20" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" />
 <path d="M 195.0 741.0 L 195.0 768.0 Q 195.0 790.0 217.0 790.0 L 370.0 790.0 Q 392.0 790.0 392.0 768.0 L 392.0 480.0" fill="none" stroke="#3d4248" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" />
@@ -739,9 +739,9 @@
 <text x="813.4" y="548.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >C2  1 µF</text>
 <text x="813.4" y="561.7" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="9.5" fill="#57606a" text-anchor="middle" font-weight="normal" >ceramic, marked 105</text>
 <text x="1071.4" y="303.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10" fill="#2f62c9" text-anchor="end" font-weight="bold" >top − rail = GND</text>
-<text x="366.0" y="340.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="end" font-weight="bold" >left</text>
-<text x="411.0" y="436.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="9.5" fill="#16733a" text-anchor="start" font-weight="bold" >right</text>
-<text x="366.0" y="460.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#1f2328" text-anchor="end" font-weight="bold" >ground</text>
+<text x="366.0" y="340.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#16733a" text-anchor="end" font-weight="bold" >left</text>
+<text x="411.0" y="436.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="9.5" fill="#9e1f1c" text-anchor="start" font-weight="bold" >right</text>
+<text x="366.0" y="460.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#7a431a" text-anchor="end" font-weight="bold" >ground</text>
 <text x="1222.0" y="286.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10" fill="#57606a" text-anchor="middle" font-weight="normal" >DC jack → screw terminal</text>
 <text x="1240.0" y="116.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="start" font-weight="bold" >two 18 AWG wires:  OUT → exciter</text>
 <text x="1212.0" y="333.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#1f6fb2" text-anchor="middle" font-weight="bold" >water or air</text>
@@ -754,8 +754,8 @@
 <text x="1560.0" y="489.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >In air: stick it on a wooden box or table</text>
 <text x="1560.0" y="502.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="9.5" fill="#57606a" text-anchor="middle" font-weight="normal" >instead of the mug, for more bass</text>
 <text x="60.0" y="862.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" >3.5 mm plug (3-pole), close up</text>
-<line x1="130.0" y1="966.0" x2="190.0" y2="914.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 2"/>
-<circle cx="190.0" cy="914.0" r="2.6" fill="#555b63" stroke="none" stroke-width="1.0" />
+<line x1="130.0" y1="966.0" x2="189.0" y2="914.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 2"/>
+<circle cx="189.0" cy="914.0" r="2.6" fill="#555b63" stroke="none" stroke-width="1.0" />
 <rect x="72.0" y="948.5" width="116.0" height="35.0" rx="5.0" fill="#ffffff" stroke="#9aa0a8" stroke-width="1.0" opacity="0.96"/>
 <text x="130.0" y="963.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >sleeve = ground</text>
 <text x="130.0" y="976.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="9.5" fill="#57606a" text-anchor="middle" font-weight="normal" >→ − rail</text>
@@ -789,11 +789,11 @@
 <text x="454.0" y="947.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#24292f" text-anchor="start" font-weight="normal" >5. Back to the modem: unplug the phone wires, then ESP32 D25 → a4 and ESP32 GND → top − rail. R2 can stay.</text>
 <rect x="1196.0" y="584.0" width="562.0" height="268.0" rx="8.0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2" />
 <text x="1210.0" y="607.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" >Parts and holes (music)</text>
-<text x="1210.0" y="632.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >Phone left  (white)</text>
+<text x="1210.0" y="632.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >Phone left  (green)</text>
 <text x="1400.0" y="632.2" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="11" fill="#0b4f8a" text-anchor="start" font-weight="bold" >→ a4</text>
-<text x="1210.0" y="651.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >Phone right  (green)</text>
+<text x="1210.0" y="651.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >Phone right  (red)</text>
 <text x="1400.0" y="651.2" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="11" fill="#0b4f8a" text-anchor="start" font-weight="bold" >→ a2</text>
-<text x="1210.0" y="670.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >Phone ground  (black)</text>
+<text x="1210.0" y="670.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >Phone ground  (copper)</text>
 <text x="1400.0" y="670.2" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="11" fill="#0b4f8a" text-anchor="start" font-weight="bold" >→ top − rail, col 2</text>
 <text x="1210.0" y="689.2" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11" fill="#24292f" text-anchor="start" font-weight="normal" >R1  4.7 kΩ</text>
 <text x="1400.0" y="689.2" font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="11" fill="#0b4f8a" text-anchor="start" font-weight="bold" >c4 ↔ c8</text>

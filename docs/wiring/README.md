@@ -24,6 +24,10 @@ Phone-এর 3.5 mm plug → দুটো 4.7 kΩ (left আর right মেল�
 
 ![Music from a phone](tx_music_wiring.png)
 
+Plug-ওয়ালা তার না থাকলে পুরনো earphone কেটে নাও। কোন দিক রাখবে, কোন তার কোথায়:
+
+![Cutting an earphone](earphone_cut.png)
+
 ### বাতাসে
 ESP32 D25 → filter + RV1 → PAM8403 (5 V) → 4 Ω speaker।
 

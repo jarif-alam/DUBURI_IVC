@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1090" viewBox="0 0 1800 1090">
+<defs></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="40.0" y="100.0" width="500.0" height="300.0" rx="12.0" fill="#fff1f0" stroke="#e5534b" stroke-width="1.4" />
+<rect x="580.0" y="100.0" width="1180.0" height="300.0" rx="12.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.4" />
+<rect x="40.0" y="424.0" width="850.0" height="412.0" rx="12.0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.4" />
+<rect x="910.0" y="424.0" width="850.0" height="412.0" rx="12.0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.4" />
+<rect x="1284.0" y="246.0" width="92.0" height="38.0" rx="7.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<rect x="1376.0" y="254.0" width="74.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="1450.0" y="254.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<rect x="1455.0" y="254.0" width="34.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="1489.0" y="254.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<path d="M 1494 254 H 1510 L 1516 258 L 1532 255 L 1546 265 L 1532 275 L 1516 272 L 1510 276 H 1494 Z" fill="#ccd1d7" stroke="#7a8087" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="74.0" y="509.0" width="92.0" height="38.0" rx="7.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<rect x="166.0" y="517.0" width="74.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="240.0" y="517.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<rect x="245.0" y="517.0" width="34.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="279.0" y="517.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<path d="M 284 517 H 300 L 306 521 L 322 518 L 336 528 L 322 538 L 306 535 L 300 539 H 284 Z" fill="#ccd1d7" stroke="#7a8087" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="944.0" y="509.0" width="92.0" height="38.0" rx="7.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<rect x="1036.0" y="517.0" width="50.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="1086.0" y="517.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<rect x="1091.0" y="517.0" width="28.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="1119.0" y="517.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<rect x="1124.0" y="517.0" width="28.0" height="22.0" rx="0.0" fill="#ccd1d7" stroke="#7a8087" stroke-width="1" />
+<rect x="1152.0" y="517.0" width="5.0" height="22.0" rx="0.0" fill="#15171a" stroke="none" stroke-width="1.0" />
+<path d="M 1157 517 H 1173 L 1179 521 L 1195 518 L 1209 528 L 1195 538 L 1179 535 L 1173 539 H 1157 Z" fill="#ccd1d7" stroke="#7a8087" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 150.0 195.0 L 304.0 195.0 Q 330.0 195.0 330.0 221.0 L 330.0 239.0 Q 330.0 265.0 356.0 265.0 L 420.0 265.0" fill="none" stroke="#1b1d20" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 150.0 195.0 L 304.0 195.0 Q 330.0 195.0 330.0 221.0 L 330.0 239.0 Q 330.0 265.0 356.0 265.0 L 420.0 265.0" fill="none" stroke="#4a5058" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 150.0 335.0 L 304.0 335.0 Q 330.0 335.0 330.0 309.0 L 330.0 291.0 Q 330.0 265.0 356.0 265.0 L 420.0 265.0" fill="none" stroke="#1b1d20" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 150.0 335.0 L 304.0 335.0 Q 330.0 335.0 330.0 309.0 L 330.0 291.0 Q 330.0 265.0 356.0 265.0 L 420.0 265.0" fill="none" stroke="#4a5058" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 430.0 265.0 L 548.0 265.0" fill="none" stroke="#1b1d20" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 430.0 265.0 L 548.0 265.0" fill="none" stroke="#4a5058" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 572.0 265.0 L 1290.0 265.0" fill="none" stroke="#1b1d20" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 572.0 265.0 L 1290.0 265.0" fill="none" stroke="#4a5058" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 70 668 H 166" fill="none" stroke="#1b1d20" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 70 668 H 166" fill="none" stroke="#4a5058" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 168 663.0 C 220 668 220 622 276 622 H 310" fill="none" stroke="#16733a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 168 663.0 C 220 668 220 622 276 622 H 310" fill="none" stroke="#2fb35a" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 168 668.0 C 220 668 220 668 276 668 H 310" fill="none" stroke="#9e1f1c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 168 668.0 C 220 668 220 668 276 668 H 310" fill="none" stroke="#e53935" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 168 673.0 C 220 668 220 714 276 714 H 310" fill="none" stroke="#7a431a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 168 673.0 C 220 668 220 714 276 714 H 310" fill="none" stroke="#d08a4e" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 940 691 H 1036" fill="none" stroke="#1b1d20" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 940 691 H 1036" fill="none" stroke="#4a5058" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 683.5 C 1090 691 1090 622 1146 622 H 1180" fill="none" stroke="#16733a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 683.5 C 1090 691 1090 622 1146 622 H 1180" fill="none" stroke="#2fb35a" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 688.5 C 1090 691 1090 668 1146 668 H 1180" fill="none" stroke="#9e1f1c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 688.5 C 1090 691 1090 668 1146 668 H 1180" fill="none" stroke="#e53935" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 693.5 C 1090 691 1090 714 1146 714 H 1180" fill="none" stroke="#7a431a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 693.5 C 1090 691 1090 714 1146 714 H 1180" fill="none" stroke="#d08a4e" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 698.5 C 1090 691 1090 760 1146 760 H 1180" fill="none" stroke="#9a9ea4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M 1038 698.5 C 1090 691 1090 760 1146 760 H 1180" fill="none" stroke="#f4f4f4" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="118.0" y="186.0" width="40.0" height="18.0" rx="6.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<circle cx="108.0" cy="195.0" r="24.0" fill="#f4f4f4" stroke="#8e959f" stroke-width="1.4" />
+<circle cx="96.0" cy="195.0" r="14.0" fill="#c9ced6" stroke="#8e959f" stroke-width="1" />
+<rect x="118.0" y="326.0" width="40.0" height="18.0" rx="6.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<circle cx="108.0" cy="335.0" r="24.0" fill="#f4f4f4" stroke="#8e959f" stroke-width="1.4" />
+<circle cx="96.0" cy="335.0" r="14.0" fill="#c9ced6" stroke="#8e959f" stroke-width="1" />
+<rect x="216.0" y="322.0" width="58.0" height="26.0" rx="8.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<circle cx="245.0" cy="335.0" r="6.0" fill="#8e959f" stroke="none" stroke-width="1.0" />
+<rect x="392.0" y="253.0" width="44.0" height="24.0" rx="6.0" fill="#2b2f35" stroke="#111" stroke-width="1" />
+<text x="40.0" y="46.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="24" fill="#1f2328" text-anchor="start" font-weight="bold" >Cutting an old earphone for the amplifier: what to keep, what to throw away</text>
+<text x="40.0" y="72.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#57606a" text-anchor="start" font-weight="normal" >You need the half with the metal plug. Inside it are 3 to 5 thin wires; the music needs left, right and ground.</text>
+<text x="64.0" y="132.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="17" fill="#c62828" text-anchor="start" font-weight="bold" >✗  THROW AWAY: the ear side</text>
+<text x="604.0" y="132.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="17" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓  KEEP: the plug side, as long as you can</text>
+<text x="245.0" y="370.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="middle" font-weight="normal" >mic button (not on every earphone)</text>
+<text x="414.0" y="240.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="middle" font-weight="normal" >two ear wires</text>
+<text x="414.0" y="296.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="middle" font-weight="normal" >join here</text>
+<line x1="560.0" y1="108.0" x2="560.0" y2="392.0" stroke="#c62828" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7"/>
+<rect x="482.0" y="172.0" width="156.0" height="44.0" rx="8.0" fill="#ffffff" stroke="#c62828" stroke-width="1.6" />
+<text x="560.0" y="199.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" fill="#c62828" text-anchor="middle" font-weight="bold" >✂  CUT HERE</text>
+<text x="1430.0" y="312.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >metal plug, do not cut it</text>
+<text x="930.0" y="305.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12.5" fill="#57606a" text-anchor="middle" font-weight="normal" >one thick cable: all the wires are inside</text>
+<text x="64.0" y="456.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold" >Earphone WITHOUT mic: 3 wires</text>
+<text x="64.0" y="477.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" >The plug has 2 black lines.</text>
+<line x1="203.0" y1="540.0" x2="199.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="199.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >ground</text>
+<line x1="262.0" y1="540.0" x2="266.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="266.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >right</text>
+<line x1="312.0" y1="537.0" x2="326.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="326.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >left</text>
+<rect x="322.0" y="604.0" width="544.0" height="36.0" rx="7.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.2" />
+<text x="336.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓</text>
+<text x="362.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Left</text>
+<text x="448.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often green or blue</text>
+<text x="854.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end" font-weight="bold" >→ a4</text>
+<rect x="322.0" y="650.0" width="544.0" height="36.0" rx="7.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.2" />
+<text x="336.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓</text>
+<text x="362.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Right</text>
+<text x="448.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often red</text>
+<text x="854.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end" font-weight="bold" >→ a2</text>
+<rect x="322.0" y="696.0" width="544.0" height="36.0" rx="7.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.2" />
+<text x="336.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓</text>
+<text x="362.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Ground</text>
+<text x="448.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often bare copper colour</text>
+<text x="854.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end" font-weight="bold" >→ top − rail</text>
+<text x="64.0" y="820.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" >4 wires came out? Two of them are ground: twist those two together.</text>
+<text x="934.0" y="456.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1f2328" text-anchor="start" font-weight="bold" >Earphone WITH mic: 4 wires</text>
+<text x="934.0" y="477.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" >The plug has 3 black lines.</text>
+<line x1="1061.0" y1="540.0" x2="1037.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="1037.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >mic</text>
+<line x1="1105.0" y1="540.0" x2="1095.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="1095.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >ground</text>
+<line x1="1138.0" y1="540.0" x2="1152.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="1152.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >right</text>
+<line x1="1185.0" y1="537.0" x2="1209.0" y2="560.0" stroke="#555b63" stroke-width="1.1" stroke-linecap="round" />
+<text x="1209.0" y="575.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#1f2328" text-anchor="middle" font-weight="bold" >left</text>
+<rect x="1192.0" y="604.0" width="544.0" height="36.0" rx="7.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.2" />
+<text x="1206.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓</text>
+<text x="1232.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Left</text>
+<text x="1318.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often green or blue</text>
+<text x="1724.0" y="627.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end" font-weight="bold" >→ a4</text>
+<rect x="1192.0" y="650.0" width="544.0" height="36.0" rx="7.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.2" />
+<text x="1206.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓</text>
+<text x="1232.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Right</text>
+<text x="1318.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often red</text>
+<text x="1724.0" y="673.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end" font-weight="bold" >→ a2</text>
+<rect x="1192.0" y="696.0" width="544.0" height="36.0" rx="7.0" fill="#eefaf0" stroke="#2da44e" stroke-width="1.2" />
+<text x="1206.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#1a7f37" text-anchor="start" font-weight="bold" >✓</text>
+<text x="1232.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Ground</text>
+<text x="1318.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often bare copper colour</text>
+<text x="1724.0" y="719.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1a7f37" text-anchor="end" font-weight="bold" >→ top − rail</text>
+<rect x="1192.0" y="742.0" width="544.0" height="36.0" rx="7.0" fill="#fff1f0" stroke="#e5534b" stroke-width="1.2" />
+<text x="1206.0" y="765.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="16" fill="#c62828" text-anchor="start" font-weight="bold" >✗</text>
+<text x="1232.0" y="765.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13.5" fill="#1f2328" text-anchor="start" font-weight="bold" >Mic</text>
+<text x="1318.0" y="765.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="11.5" fill="#57606a" text-anchor="start" font-weight="normal" >often white, any other colour</text>
+<text x="1724.0" y="765.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#c62828" text-anchor="end" font-weight="bold" >not used: tape it</text>
+<text x="934.0" y="820.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#1f2328" text-anchor="start" font-weight="bold" >5 wires came out? Two of them are ground: twist those two together.</text>
+<rect x="40.0" y="860.0" width="850.0" height="165.0" rx="8.0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2" />
+<text x="54.0" y="883.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" >Before you connect them</text>
+<text x="54.0" y="912.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >1. The colour on each wire is varnish. It blocks electricity.</text>
+<text x="54.0" y="937.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >2. Rub the last 1 cm of each wire with fine sandpaper until it shines.</text>
+<text x="54.0" y="962.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >3. Put a little solder on it, then solder it to a jumper wire or pin.</text>
+<text x="54.0" y="987.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >4. Cover each joint with tape so that no two wires touch.</text>
+<text x="54.0" y="1012.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >5. Plug it into a laptop, PC or phone. Never cut a phone adapter.</text>
+<rect x="910.0" y="860.0" width="850.0" height="165.0" rx="8.0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2" />
+<text x="924.0" y="883.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" >Colours differ between brands: check with a multimeter (beep mode)</text>
+<text x="924.0" y="912.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >1. One probe on the plug, the other on a wire. It beeps = that wire belongs to that part.</text>
+<text x="924.0" y="937.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >2. Tip of the plug = left.   First ring after the tip = right.</text>
+<text x="924.0" y="962.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >3. Without mic: the long part at the back = ground.</text>
+<text x="924.0" y="987.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >4. With mic: second ring = ground, the part at the back = mic (nearly all phones).</text>
+<text x="924.0" y="1012.8" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >5. Trust the beep, not the colour.</text>
+<text x="40.0" y="1070.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="12" fill="#57606a" text-anchor="start" font-weight="normal" >a4, a2 and the top − rail are holes on the breadboard: see the music picture (tx_music_wiring.png).</text>
+</svg>
