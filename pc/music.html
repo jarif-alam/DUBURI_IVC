@@ -26,11 +26,11 @@ h1 { font-size: 22px; margin: 0; }
 .sub { color: var(--muted); font-size: 14px; margin: 2px 0 18px; }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
 h2 { font-size: 16px; margin: 0 0 10px; }
-button { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 9px; border: 1px solid var(--line);
+button, a.btn { font: inherit; text-decoration: none; display: inline-block; font-weight: 600; padding: 9px 18px; border-radius: 9px; border: 1px solid var(--line);
   background: var(--soft); color: var(--ink); cursor: pointer; }
 button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 button:disabled { opacity: .45; cursor: default; }
-button:focus-visible, input:focus-visible, li button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, a.btn:focus-visible, input:focus-visible, li button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 #status { padding: 8px 12px; border-radius: 9px; background: var(--soft); font-size: 14px; margin-top: 12px; overflow-wrap: anywhere; }
 #status.good { background: var(--good-soft); color: var(--good); }
@@ -50,7 +50,7 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
 <body>
 <main>
   <h1>DUBURI Music</h1>
-  <p class="sub">Song on this PC → USB cable → ESP32 → amplifier → exciter</p>
+  <p class="sub">YouTube or a song on this PC → USB cable → ESP32 → amplifier → exciter</p>
 
   <section>
     <h2>1. Board</h2>
@@ -61,8 +61,22 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
     <div id="status" role="status">Not connected.</div>
   </section>
 
+  <section>
+    <h2>2. YouTube, or any other tab</h2>
+    <div class="row">
+      <a class="btn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube</a>
+      <button class="main" id="tab" disabled>Play a tab's sound</button>
+    </div>
+    <ol style="margin-top:12px">
+      <li>Open YouTube and start a song.</li>
+      <li>Come back here and press <b>Play a tab's sound</b>.</li>
+      <li>In Chrome's window choose the YouTube tab, turn on <b>Also share tab audio</b>, press Share.</li>
+    </ol>
+    <p class="sub" style="margin:10px 0 0">Change songs in the YouTube tab as usual. Keep this page open.</p>
+  </section>
+
   <section id="songs">
-    <h2>2. Songs</h2>
+    <h2>3. Or songs from this PC</h2>
     <div class="row">
       <button id="pick">Choose songs</button><span class="sub" style="margin:0">MP3, WAV, M4A… or drop them here</span>
       <input type="file" id="file" accept="audio/*" multiple hidden>
@@ -71,7 +85,7 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
   </section>
 
   <section>
-    <h2>3. Play</h2>
+    <h2>4. Volume and song controls</h2>
     <div class="row"><button class="main" id="play" disabled>Play</button><button id="next" disabled>Next</button></div>
     <div style="margin-top:14px"><input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="Position in the song"></div>
     <div class="time"><span id="now">0:00</span><span id="total">0:00</span></div>
@@ -93,13 +107,16 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
 const RATE = 32000, BLOCK = 512, $ = (id) => document.getElementById(id);
 
 /* ---------- song -> 32 kHz mono, no deep bass (it only heats the exciter), even loudness ---------- */
-async function prepare(data) {
-  const src = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(data);
-  const ctx = new OfflineAudioContext(1, src.length, RATE), s = ctx.createBufferSource(), c = ctx.createDynamicsCompressor();
-  const mono = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = "explicit";
+function chain(ctx, source) {
+  const mono = ctx.createGain(), c = ctx.createDynamicsCompressor(); mono.channelCount = 1; mono.channelCountMode = "explicit";
   const hp = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 180; return f; });
   c.threshold.value = -20; c.ratio.value = 4; c.attack.value = 0.005; c.release.value = 0.2;
-  s.buffer = src; s.connect(mono).connect(hp[0]).connect(hp[1]).connect(c).connect(ctx.destination); s.start();
+  return source.connect(mono).connect(hp[0]).connect(hp[1]).connect(c);
+}
+async function prepare(data) {
+  const src = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(data);
+  const ctx = new OfflineAudioContext(1, src.length, RATE), s = ctx.createBufferSource();
+  s.buffer = src; chain(ctx, s).connect(ctx.destination); s.start();
   const x = (await ctx.startRendering()).getChannelData(0);
   let top = 1e-6; for (const v of x) { const a = Math.abs(v); if (a > top) top = a; }
   for (let i = 0; i < x.length; i++) x[i] *= 0.98 / top;
@@ -127,7 +144,7 @@ const board = {
       if (c === 43 || c === 33) { if (this.ready) { this.credits = Math.min(this.credits + 1, this.slots); } }
       else if (c === 10) {
         const m = /DUBURI-MUSIC v=1 rate=(\d+) block=(\d+) slots=(\d+)/.exec(this.text); this.text = "";
-        if (m && +m[1] === RATE && +m[2] === BLOCK) { this.slots = this.credits = +m[3]; const first = !this.ok; this.ready = this.ok = true; if (first) say("Board ready. Choose a song.", "good"); buttons(); }
+        if (m && +m[1] === RATE && +m[2] === BLOCK) { this.slots = this.credits = +m[3]; const first = !this.ok; this.ready = this.ok = true; if (first) say("Board ready. Play a tab's sound or choose a song.", "good"); buttons(); }
       } else if (this.text.length < 200) this.text += String.fromCharCode(c);
       else this.text = "";
     }
@@ -160,7 +177,7 @@ async function readLoop(port) {
 }
 async function close(unplugged) {
   const { port, reader, writer } = board; if (!port || board.closing) return;
-  board.closing = true; player.playing = false;
+  board.closing = true; player.playing = false; stopTab();
   if (!unplugged) { board.hello(); await board.wq; }                                        /* silence at once */
   Object.assign(board, { port: null, writer: null, ready: false, ok: false });
   $("connect").hidden = false; $("disconnect").hidden = true; buttons();
@@ -171,10 +188,12 @@ function lost() { if (board.closing) return; close(true); say("The board was unp
 
 /* ---------- playing ---------- */
 const player = { songs: [], at: -1, x: null, pos: 0, playing: false, busy: false };
+const loud = () => 32767 * ($("vol").value / 100) ** 2;
 const played = () => Math.max(0, player.pos - (board.ready ? board.slots - board.credits : 0) * BLOCK);
 function pump() {
+  if (tab.on) { pumpTab(); return; }
   const p = player; if (!p.playing || !board.ready || !p.x) return;
-  const g = 32767 * ($("vol").value / 100) ** 2, s = new Int16Array(BLOCK);
+  const g = loud(), s = new Int16Array(BLOCK);
   while (board.credits > 0 && p.pos < p.x.length) {
     for (let i = 0; i < BLOCK; i++) s[i] = Math.round((p.x[p.pos + i] || 0) * g);
     p.pos += BLOCK; board.credits--; board.send(frame("A", board.seq++, s));
@@ -185,6 +204,7 @@ function stop() { player.playing = false; player.pos = 0; buttons(); }
 function jump(to) { player.pos = Math.max(0, Math.floor(to / BLOCK) * BLOCK); if (board.ok) board.hello(); }
 async function load(i, play) {
   const p = player; if (p.busy) return;
+  if (play) stopTab();
   p.busy = true; p.playing = false; p.at = i; p.x = null; buttons(); say("Preparing " + p.songs[i].name + "…");
   try { p.x = await prepare(await p.songs[i].arrayBuffer()); p.pos = 0; say(p.songs[i].name, "good"); }
   catch (_) { say("This browser cannot read " + p.songs[i].name + ". Try an MP3 or WAV file.", "bad"); }
@@ -194,7 +214,64 @@ function add(files) {
   const from = player.songs.length; player.songs.push(...[...files].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name)));
   if (player.songs.length > from && player.at < 0) load(from, false); else buttons();
 }
+
+/* ---------- sound of another tab (YouTube), live ----------
+ * The PC's and the ESP32's clocks never agree exactly. HOLD samples are kept waiting, and the
+ * sound is stretched by up to 0.5 % (not audible) so that this store neither runs dry nor grows. */
+const HOLD = 12 * BLOCK, SIZE = 65536;
+const tab = { on: false, buf: new Float32Array(SIZE), w: 0, r: 0, filled: false };
+const TAP = `registerProcessor("tap", class extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(512); this.n = 0; }
+  process(i) { const x = i[0][0]; for (let k = 0; k < 128; k++) { this.b[this.n++] = x ? x[k] : 0; if (this.n === 512) { this.port.postMessage(this.b); this.n = 0; } } return true; } });`;
+function pumpTab() {
+  const t = tab, at = (i) => t.buf[i & (SIZE - 1)], s = new Int16Array(BLOCK), g = loud();
+  if (!board.ready) return;
+  if (t.w - t.r > RATE) t.r = t.w - HOLD;                                          /* far behind: skip to now */
+  if (!t.filled) { if (t.w - t.r < HOLD) return; t.filled = true; }
+  while (board.credits > 0 && t.w - t.r > BLOCK + 8) {
+    const waiting = t.w - t.r + (board.slots - board.credits) * BLOCK;
+    const step = 1 + Math.max(-0.005, Math.min(0.005, 0.02 * (waiting - HOLD) / HOLD));
+    for (let i = 0; i < BLOCK; i++, t.r += step) {
+      const k = Math.floor(t.r), f = t.r - k, a = at(k - 1), b = at(k), c = at(k + 1), d = at(k + 2);
+      const v = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+      s[i] = Math.round(Math.max(-1, Math.min(1, v)) * g);
+    }
+    board.credits--; board.send(frame("A", board.seq++, s));
+  }
+  if (board.credits === board.slots) t.filled = false;                              /* ran dry: collect a store again */
+}
+async function startTab() {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) { say("Open this page in Chrome or Edge on a computer to use a tab's sound.", "bad"); return; }
+  let m;
+  try {
+    m = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "browser", frameRate: 1 }, selfBrowserSurface: "exclude", surfaceSwitching: "include",
+      audio: { suppressLocalAudioPlayback: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (_) { return; }                                                            /* the person pressed Cancel */
+  const stop = () => m.getTracks().forEach((k) => k.stop());
+  if (!m.getAudioTracks().length) { stop(); say("No sound came with that tab. Press the button again, choose a Chrome tab (not a window) and turn on “Also share tab audio”.", "bad"); return; }
+  if (!board.ok) { stop(); return; }
+  player.playing = false;
+  const ctx = new AudioContext({ sampleRate: RATE });
+  tab.end = () => { stop(); ctx.close(); };
+  try { await ctx.audioWorklet.addModule("data:text/javascript," + encodeURIComponent(TAP)); }       /* a blob: address is refused in a page opened from a file */
+  catch (e) { tab.end(); throw e; }
+  const tap = new AudioWorkletNode(ctx, "tap", { channelCount: 1, channelCountMode: "explicit" });
+  tap.port.onmessage = (e) => {
+    for (const v of e.data) tab.buf[tab.w++ & (SIZE - 1)] = v;
+    if (performance.now() - board.last > 1500) board.hello();                         /* also works while this tab is hidden */
+    pump();
+  };
+  chain(ctx, ctx.createMediaStreamSource(m)).connect(tap).connect(ctx.destination); await ctx.resume();
+  Object.assign(tab, { on: true, w: 0, r: 0, filled: false });
+  m.getTracks().forEach((k) => k.addEventListener("ended", () => { if (tab.on) stopTab(); }));
+  board.hello(); say("Playing the sound of the other tab. Change songs there.", "good"); buttons();
+}
+function stopTab() {
+  if (!tab.on) return;
+  tab.on = false; tab.end(); if (board.ok && !board.closing) { board.hello(); say("Stopped the other tab's sound."); } buttons();
+}
 function buttons() {
+  $("tab").disabled = !board.ok; $("tab").textContent = tab.on ? "Stop the tab's sound" : "Play a tab's sound";
   const p = player; $("play").disabled = !p.x || !board.ok; $("play").textContent = p.playing ? "Pause" : "Play";
   $("next").disabled = p.busy || !board.ok || p.at + 1 >= p.songs.length; $("seek").disabled = !p.x;
   $("list").replaceChildren(...p.songs.map((f, i) => {
@@ -210,7 +287,8 @@ setInterval(() => {
 let dragging = false;
 $("connect").onclick = connect; $("disconnect").onclick = async () => { await close(); say("Not connected."); };
 $("pick").onclick = () => $("file").click(); $("file").onchange = () => { add($("file").files); $("file").value = ""; };
-$("play").onclick = () => { const p = player; if (p.playing) { const at = played(); p.playing = false; jump(at); } else { p.playing = true; pump(); } buttons(); };
+$("play").onclick = () => { const p = player; if (p.playing) { const at = played(); p.playing = false; jump(at); } else { stopTab(); p.playing = true; pump(); } buttons(); };
+$("tab").onclick = () => (tab.on ? stopTab() : startTab().catch((e) => { stopTab(); say("The tab's sound could not start: " + e.message, "bad"); }));
 $("next").onclick = () => load(player.at + 1, true);
 $("seek").oninput = () => { dragging = true; }; $("seek").onchange = () => { dragging = false; jump($("seek").value / 1000 * player.x.length); };
 $("vol").oninput = () => { $("volv").textContent = $("vol").value; };
