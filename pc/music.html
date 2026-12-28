@@ -85,13 +85,11 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
   </section>
 
   <section>
-    <h2>4. Volume and song controls</h2>
+    <h2>4. Song controls</h2>
     <div class="row"><button class="main" id="play" disabled>Play</button><button id="next" disabled>Next</button></div>
     <div style="margin-top:14px"><input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="Position in the song"></div>
     <div class="time"><span id="now">0:00</span><span id="total">0:00</span></div>
-    <div style="margin-top:12px"><label for="vol">Signal <span id="volv">100</span> %</label>
-      <input type="range" id="vol" min="40" max="100" value="100">
-      <p class="sub" style="margin:4px 0 0">Leave this at 100 and set the loudness with the VOL knob on the amplifier. A small signal drowns in the ESP32's own noise and sounds like a broken radio.</p></div>
+    <p class="sub" style="margin:12px 0 0">Loudness: only with the VOL knob on the amplifier.</p>
   </section>
 
   <section>
@@ -189,12 +187,11 @@ function lost() { if (board.closing) return; close(true); say("The board was unp
 
 /* ---------- playing ---------- */
 const player = { songs: [], at: -1, x: null, pos: 0, playing: false, busy: false };
-const loud = () => 32767 * $("vol").value / 100;
 const played = () => Math.max(0, player.pos - (board.ready ? board.slots - board.credits : 0) * BLOCK);
 function pump() {
   if (tab.on) { pumpTab(); return; }
   const p = player; if (!p.playing || !board.ready || !p.x) return;
-  const g = loud(), s = new Int16Array(BLOCK);
+  const g = 32767, s = new Int16Array(BLOCK);
   while (board.credits > 0 && p.pos < p.x.length) {
     for (let i = 0; i < BLOCK; i++) s[i] = Math.round((p.x[p.pos + i] || 0) * g);
     p.pos += BLOCK; board.credits--; board.send(frame("A", board.seq++, s));
@@ -225,7 +222,7 @@ const TAP = `registerProcessor("tap", class extends AudioWorkletProcessor {
   constructor() { super(); this.b = new Float32Array(512); this.n = 0; }
   process(i) { const x = i[0][0]; for (let k = 0; k < 128; k++) { this.b[this.n++] = x ? x[k] : 0; if (this.n === 512) { this.port.postMessage(this.b); this.n = 0; } } return true; } });`;
 function pumpTab() {
-  const t = tab, at = (i) => t.buf[i & (SIZE - 1)], s = new Int16Array(BLOCK), g = loud();
+  const t = tab, at = (i) => t.buf[i & (SIZE - 1)], s = new Int16Array(BLOCK), g = 32767;
   if (!board.ready) return;
   if (t.w - t.r > RATE) t.r = t.w - HOLD;                                          /* far behind: skip to now */
   if (!t.filled) { if (t.w - t.r < HOLD) return; t.filled = true; }
@@ -292,7 +289,6 @@ $("play").onclick = () => { const p = player; if (p.playing) { const at = played
 $("tab").onclick = () => (tab.on ? stopTab() : startTab().catch((e) => { stopTab(); say("The tab's sound could not start: " + e.message, "bad"); }));
 $("next").onclick = () => load(player.at + 1, true);
 $("seek").oninput = () => { dragging = true; }; $("seek").onchange = () => { dragging = false; jump($("seek").value / 1000 * player.x.length); };
-$("vol").oninput = () => { $("volv").textContent = $("vol").value; };
 for (const e of ["dragover", "dragleave", "drop"]) addEventListener(e, (ev) => { ev.preventDefault(); $("songs").classList.toggle("drop", e === "dragover"); if (e === "drop") add(ev.dataTransfer.files); });
 </script>
 </body>

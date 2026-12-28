@@ -55,20 +55,22 @@ int main(void) {
     memset(&p, 0, sizeof p); n = frame(f, 'S', 1, s); got = 0; for (int i = 0; i < n; i++) if ((ev = mus_feed(&p, f[i], NULL))) got = ev;
     CHECK(got == MUS_STOP, "stop / hello frame");
 
-    /* sound quality at the protected level */
-    enum { B = 16, N = 4096 }; static uint8_t d[MUS_OS * MUS_BLOCK]; static uint8_t all[MUS_OS * MUS_BLOCK * (B + 40)];
+    /* sound quality: full level, and a passage 100 times quieter */
+    enum { B = 12, N = 16384, C = MUS_OS * MUS_BLOCK }; static uint8_t d[C], all[C * B];
     mus_out_t o; mus_out_init(&o, 0.25f); int up = 1, prev = 0;
-    for (int b = 0; b < 40; b++) { mus_render(&o, NULL, MUS_BLOCK, d); for (int i = 0; i < MUS_OS * MUS_BLOCK; i++) { if (abs(d[i] - prev) > 3) up = 0; prev = d[i]; } }
+    for (int b = 0; b < 40; b++) { mus_render(&o, NULL, MUS_BLOCK, d); for (int i = 0; i < C; i++) { if (abs(d[i] - prev) > 3) up = 0; prev = d[i]; } }
     CHECK(up && d[0] == 128 && !memcmp(d, d + 1, sizeof d - 1), "power-on: rises gently to the middle, then dead silent");
-    int lo = 255, hi = 0;
-    for (int b = 0; b < B; b++) {
-        for (int i = 0; i < MUS_BLOCK; i++) s[i] = (int16_t)(32767 * sin(2 * PI * 1000.0 * (b * MUS_BLOCK + i) / MUS_RATE));
-        mus_render(&o, s, MUS_BLOCK, all + b * MUS_OS * MUS_BLOCK);
+    const double lev[] = {1, 0.01}, least[] = {75, 35};
+    for (int k = 0; k < 2; k++) {
+        int lo = 255, hi = 0;
+        for (int b = 0; b < B; b++) {
+            for (int i = 0; i < MUS_BLOCK; i++) s[i] = (int16_t)lrint(32767 * lev[k] * sin(2 * PI * 1000.0 * (b * MUS_BLOCK + i) / MUS_RATE));
+            mus_render(&o, s, MUS_BLOCK, all + b * C);
+        }
+        for (int i = C; i < B * C; i++) { if (all[i] < lo) lo = all[i]; if (all[i] > hi) hi = all[i]; }
+        const double sig = band(all + 4 * C, N, 850, 1150), nse = band(all + 4 * C, N, 1300, 14000), snr = 20 * log10(sig / nse), v = sig * 3.3 / 255 * sqrt(2);
+        CHECK(fabs(v / (0.25 * lev[k]) - 1) < 0.05 && lo > 100 && hi < 156, "level %g: D25 swings %.4f V, codes %d..%d", lev[k], v, lo, hi);
+        CHECK(snr > least[k], "level %g: rounding noise %.0f dB below the tone", lev[k], snr);
     }
-    for (int i = 4096; i < B * MUS_OS * MUS_BLOCK; i++) { if (all[i] < lo) lo = all[i]; if (all[i] > hi) hi = all[i]; }
-    const double sig = band(all + 8192, N, 800, 1200), nse = band(all + 8192, N, 1300, 14000), snr = 20 * log10(sig / nse), v = sig * 3.3 / 255 * sqrt(2);
-    CHECK(fabs(v - 0.25) < 0.01, "loudest tone on D25 is %.3f V peak, as set", v);
-    CHECK(lo > 128 - 24 && hi < 128 + 24, "DAC never leaves %d..%d", lo, hi);
-    CHECK(snr > 45, "hiss from the 8-bit DAC: %.0f dB below the loudest tone (plain rounding: about 33)", snr);
     printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails != 0;
 }

@@ -6,6 +6,8 @@
  *
  * No resistors, no capacitors, no breadboard. Picture: docs/wiring/tx_esp_only_wiring.png
  *
+ * Loudness is set with the VOL knob on the amplifier.
+ *
  * Board : "ESP32 Dev Module" (Arduino-ESP32 core 3.x). It must be a classic ESP32:
  *         S2 has its DAC on other pins, S3 / C3 have none.
  * To send text again, upload firmware/DuburiModem once more.
@@ -18,8 +20,8 @@
 #endif
 
 /* Loudest swing on D25, in volts either side of the middle. Kept small to protect
- * the exciter: the full 1.65 V would drive the amplifier far into clipping.
- * Raise it only if the song is too quiet with the VOL knob at half. */
+ * the exciter even if the VOL knob is turned too far: the full 1.65 V would make the
+ * amplifier clip and burn a 25 W exciter. */
 #define MAX_PEAK_V   0.25f
 
 #define BAUD         921600
@@ -52,8 +54,8 @@ void setup() {
 
   dac_continuous_config_t c = {};
   c.chan_mask = DAC_CHANNEL_MASK_CH0;          /* channel 0 = GPIO25 = D25 */
-  c.desc_num = 8;
-  c.buf_size = MUS_OS * MUS_BLOCK;
+  c.desc_num = 24;                             /* 24 x 1024 codes = 48 ms; a block fills exactly 8 */
+  c.buf_size = 2048;
   c.freq_hz = MUS_OS * MUS_RATE;
   c.clk_src = DAC_DIGI_CLK_SRC_DEFAULT;
   c.chan_mode = DAC_CHANNEL_MODE_SIMUL;

@@ -1876,7 +1876,7 @@ def build_tx_esp_only():
         "1. Upload  firmware/DuburiMusic  to the ESP32 (Arduino IDE, board: ESP32 Dev Module). Close the Serial Monitor afterwards.",
         "2. Open  pc/music.html  in Chrome or Edge on the PC → Connect board → choose the ESP32's port.",
         "3. VOL knob fully down, then switch the 12 V on. Choose a song and press Play. The blue LED on the ESP32 lights up.",
-        "4. Raise VOL slowly. Crackling sound = too loud, turn it back. Touch the exciter after a minute: too hot to hold = stop.",
+        "4. Loudness: only with the VOL knob. Raise it slowly. Exciter too hot to hold after a minute = turn it down or stop.",
         "5. To send text again: upload  firmware/DuburiModem  once more.",
     ], size=13, lh=26)
     note_box(s, 440, 904, 1318, "Why it works without the small parts", [

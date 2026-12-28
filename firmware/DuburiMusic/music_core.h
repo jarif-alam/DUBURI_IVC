@@ -8,8 +8,8 @@
  *    F1 F2 = Fletcher-16 over everything after B2.
  *    Answers: '+' one block played (one more may be sent), '!' damaged block
  *    skipped (one more may be sent), and the hello line after 'S'.
- * 2. Samples -> DAC codes: 32 kHz is stretched to 128 kHz and the rounding
- *    error of the 8-bit DAC is pushed above the music (noise shaping), because
+ * 2. Samples -> DAC codes: 32 kHz is stretched to 512 kHz and the rounding
+ *    error of the 8-bit DAC is pushed far above the music (noise shaping), because
  *    the level is kept low on purpose and plain 8-bit rounding would hiss.
  */
 #ifndef MUSIC_CORE_H
@@ -20,7 +20,7 @@
 #define MUS_RATE    32000
 #define MUS_BLOCK   512                   /* samples per frame = 16 ms       */
 #define MUS_BYTES   (2 * MUS_BLOCK)
-#define MUS_OS      4                     /* DAC runs at MUS_OS * MUS_RATE   */
+#define MUS_OS      16                    /* DAC runs at MUS_OS * MUS_RATE   */
 #define MUS_MID     128.0f                /* DAC code for silence            */
 
 /* ---- frame parser ------------------------------------------------------ */
@@ -66,11 +66,13 @@ typedef struct {
     float peak;                           /* DAC codes for a full-scale sample */
     float mid;                            /* rises from 0 at power-on: no thump */
     float x, e1, e2;
+    uint32_t rnd;
 } mus_out_t;
 
 static inline void mus_out_init(mus_out_t *o, float peak_volts) {
     memset(o, 0, sizeof *o);
     o->peak = peak_volts / 3.3f * 255.0f;
+    o->rnd = 1;
 }
 
 /* n samples (in = NULL: silence, the last sound dies away) -> MUS_OS * n codes */
@@ -83,13 +85,15 @@ static inline void mus_render(mus_out_t *o, const int16_t *in, int n, uint8_t *o
             if (o->mid < MUS_MID) o->mid += MUS_MID / (0.5f * MUS_OS * MUS_RATE);
             if (o->mid > MUS_MID) o->mid = MUS_MID;
             const float w = o->mid + o->x + 2.0f * o->e1 - o->e2;
-            int q = (int)(w + 0.5f);
+            /* round up or down by chance: quiet passages stay smooth instead of turning to buzz */
+            o->rnd ^= o->rnd << 13; o->rnd ^= o->rnd >> 17; o->rnd ^= o->rnd << 5;
+            int q = (int)(w + (in ? (float)(o->rnd >> 8) * (1.0f / 16777216.0f) : 0.5f));
             if (q < 0) q = 0;
             if (q > 255) q = 255;
             o->e2 = o->e1;
             o->e1 = w - (float)q;
-            if (o->e1 > 1.0f) o->e1 = 1.0f;
-            if (o->e1 < -1.0f) o->e1 = -1.0f;
+            if (o->e1 > 2.0f) o->e1 = 2.0f;
+            if (o->e1 < -2.0f) o->e1 = -2.0f;
             *out++ = (uint8_t)q;
         }
         if (!in && o->x < 0.01f && o->x > -0.01f) {
