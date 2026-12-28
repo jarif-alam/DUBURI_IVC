@@ -89,8 +89,9 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
     <div class="row"><button class="main" id="play" disabled>Play</button><button id="next" disabled>Next</button></div>
     <div style="margin-top:14px"><input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="Position in the song"></div>
     <div class="time"><span id="now">0:00</span><span id="total">0:00</span></div>
-    <div style="margin-top:12px"><label for="vol">Volume <span id="volv">40</span> %</label>
-      <input type="range" id="vol" min="0" max="100" value="40"></div>
+    <div style="margin-top:12px"><label for="vol">Signal <span id="volv">100</span> %</label>
+      <input type="range" id="vol" min="40" max="100" value="100">
+      <p class="sub" style="margin:4px 0 0">Leave this at 100 and set the loudness with the VOL knob on the amplifier. A small signal drowns in the ESP32's own noise and sounds like a broken radio.</p></div>
   </section>
 
   <section>
@@ -144,7 +145,7 @@ const board = {
       if (c === 43 || c === 33) { if (this.ready) { this.credits = Math.min(this.credits + 1, this.slots); } }
       else if (c === 10) {
         const m = /DUBURI-MUSIC v=1 rate=(\d+) block=(\d+) slots=(\d+)/.exec(this.text); this.text = "";
-        if (m && +m[1] === RATE && +m[2] === BLOCK) { this.slots = this.credits = +m[3]; const first = !this.ok; this.ready = this.ok = true; if (first) say("Board ready. Play a tab's sound or choose a song.", "good"); buttons(); }
+        if (m && +m[1] === RATE && +m[2] === BLOCK) { this.slots = this.credits = +m[3]; const first = !this.ok; this.ready = this.ok = true; if (first) say("Board ready. Turn the VOL knob on the amplifier fully down first, then play.", "good"); buttons(); }
       } else if (this.text.length < 200) this.text += String.fromCharCode(c);
       else this.text = "";
     }
@@ -188,7 +189,7 @@ function lost() { if (board.closing) return; close(true); say("The board was unp
 
 /* ---------- playing ---------- */
 const player = { songs: [], at: -1, x: null, pos: 0, playing: false, busy: false };
-const loud = () => 32767 * ($("vol").value / 100) ** 2;
+const loud = () => 32767 * $("vol").value / 100;
 const played = () => Math.max(0, player.pos - (board.ready ? board.slots - board.credits : 0) * BLOCK);
 function pump() {
   if (tab.on) { pumpTab(); return; }

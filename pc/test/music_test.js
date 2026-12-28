@@ -44,7 +44,7 @@ const FAKE = () => {
   check(/audio 125 bad 0 stop 0/.test(String(r.stderr)), "the firmware's reader accepts every block", String(r.stderr));
   const x = new Int16Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.length)).slice(16000, 48000);
   const tone = (f) => { let c = 0, s = 0; x.forEach((v, i) => { c += v * Math.cos(2 * Math.PI * f * i / 32000); s += v * Math.sin(2 * Math.PI * f * i / 32000); }); return 2 * Math.hypot(c, s) / x.length; };
-  check(tone(1000) > 3500 && tone(1000) < 5300, "1 kHz arrives at the right pitch and level (volume 40 % = 0.16)", tone(1000));
+  check(tone(1000) > 22000 && tone(1000) < 32767, "1 kHz arrives at the right pitch, close to full scale", tone(1000));
   check(tone(60) < tone(1000) / 30, "60 Hz bass is taken out", tone(60) / tone(1000));
   await until(() => /two\.wav/.test(document.querySelector("#status").textContent)); check(true, "the next song starts by itself");
   await until(() => document.querySelector("#play").textContent === "Play"); check(true, "stops after the last song");
