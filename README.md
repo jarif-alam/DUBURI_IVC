@@ -100,7 +100,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 ### গান বাজানোর firmware
 
 [`firmware/DuburiMusic/`](firmware/DuburiMusic/) ESP32-কে USB speaker বানায়। একইভাবে upload করো, তারপর Chrome বা Edge-এ [`pc/music.html`](pc/music.html) খুলে গান বাছো, বা **Play a tab's sound** দিয়ে YouTube-এর tab-এর শব্দ বাজাও।
-D25-এর signal ইচ্ছা করে ছোট (0.25 V) রাখা, যাতে exciter না পোড়ে। লেখা পাঠাতে হলে আবার `DuburiModem` upload করতে হবে।
+D25-এর signal ইচ্ছা করে ছোট (0.15 V) রাখা, যাতে exciter না পোড়ে। লেখা পাঠাতে হলে আবার `DuburiModem` upload করতে হবে।
 
 ---
 

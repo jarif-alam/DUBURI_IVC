@@ -21,7 +21,9 @@
 #define MUS_BLOCK   512                   /* samples per frame = 16 ms       */
 #define MUS_BYTES   (2 * MUS_BLOCK)
 #define MUS_OS      16                    /* DAC runs at MUS_OS * MUS_RATE   */
-#define MUS_MID     128.0f                /* DAC code for silence            */
+/* DAC code for silence. The DAC passes on code/255 of every ripple on the ESP32's 3.3 V, so
+ * the music rides low: 40 instead of the middle (128) lets in 10 dB less of the USB's noise. */
+#define MUS_MID     40.0f
 
 /* ---- frame parser ------------------------------------------------------ */
 enum { MUS_NONE = 0, MUS_AUDIO, MUS_STOP, MUS_BAD };

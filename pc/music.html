@@ -105,12 +105,11 @@ ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
 "use strict";
 const RATE = 32000, BLOCK = 512, $ = (id) => document.getElementById(id);
 
-/* ---------- song -> 32 kHz mono, no deep bass (it only heats the exciter), even loudness ---------- */
+/* ---------- song -> 32 kHz mono without the deepest bass (it only heats the exciter); nothing else is changed ---------- */
 function chain(ctx, source) {
-  const mono = ctx.createGain(), c = ctx.createDynamicsCompressor(); mono.channelCount = 1; mono.channelCountMode = "explicit";
-  const hp = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 180; return f; });
-  c.threshold.value = -20; c.ratio.value = 4; c.attack.value = 0.005; c.release.value = 0.2;
-  return source.connect(mono).connect(hp[0]).connect(hp[1]).connect(c);
+  const mono = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = "explicit";
+  const hp = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 100; return f; });
+  return source.connect(mono).connect(hp[0]).connect(hp[1]);
 }
 async function prepare(data) {
   const src = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(data);
@@ -218,9 +217,20 @@ function add(files) {
  * sound is stretched by up to 0.5 % (not audible) so that this store neither runs dry nor grows. */
 const HOLD = 12 * BLOCK, SIZE = 65536;
 const tab = { on: false, buf: new Float32Array(SIZE), w: 0, r: 0, filled: false };
-const TAP = `registerProcessor("tap", class extends AudioWorkletProcessor {
-  constructor() { super(); this.b = new Float32Array(512); this.n = 0; }
-  process(i) { const x = i[0][0]; for (let k = 0; k < 128; k++) { this.b[this.n++] = x ? x[k] : 0; if (this.n === 512) { this.port.postMessage(this.b); this.n = 0; } } return true; } });`;
+/* Turns the sound down just before a peak that would not fit, instead of cutting its top off (that crackles).
+ * It looks 5 ms ahead: the gain is the smallest one needed in that time, averaged over the same time. */
+const LIMITER = `class Limiter {
+  constructor(top) { this.top = top; this.n = 160; this.x = new Float32Array(160); this.need = new Float32Array(160).fill(1); this.g = new Float32Array(160).fill(1); this.i = 0; this.sum = 160; this.env = 1; }
+  next(v) {
+    const i = this.i, a = Math.abs(v), out = this.x[i]; this.x[i] = v; this.need[i] = a > this.top ? this.top / a : 1;
+    let m = 1; for (let k = 0; k < this.n; k++) if (this.need[k] < m) m = this.need[k];
+    this.env = Math.min(m, this.env + (1 - this.env) * 0.0002); this.sum += this.env - this.g[i]; this.g[i] = this.env; this.i = (i + 1) % this.n;
+    return out * Math.min(1, this.sum / this.n);
+  }
+}`;
+const TAP = LIMITER + `registerProcessor("tap", class extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(512); this.n = 0; this.l = new Limiter(0.95); }
+  process(i) { const x = i[0][0]; for (let k = 0; k < 128; k++) { this.b[this.n++] = this.l.next(x ? x[k] : 0); if (this.n === 512) { this.port.postMessage(this.b); this.n = 0; } } return true; } });`;
 function pumpTab() {
   const t = tab, at = (i) => t.buf[i & (SIZE - 1)], s = new Int16Array(BLOCK), g = 32767;
   if (!board.ready) return;

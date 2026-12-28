@@ -23,7 +23,7 @@ static double band(const uint8_t *d, int n, double lo, double hi) {
     for (int k = (int)(lo * n / fs); k <= (int)(hi * n / fs); k++) {
         double c = 0, s = 0;
         for (int i = 0; i < n; i++) {
-            const double w = 0.5 - 0.5 * cos(2 * PI * i / n), x = (d[i] - 128.0) * w; c += x * cos(2 * PI * k * (double)i / n); s += x * sin(2 * PI * k * (double)i / n);
+            const double w = 0.5 - 0.5 * cos(2 * PI * i / n), x = (d[i] - (double)MUS_MID) * w; c += x * cos(2 * PI * k * (double)i / n); s += x * sin(2 * PI * k * (double)i / n);
         }
         p += 2 * (c * c + s * s) / ((double)n * n) / 0.375;
     }
@@ -57,10 +57,10 @@ int main(void) {
 
     /* sound quality: full level, and a passage 100 times quieter */
     enum { B = 12, N = 16384, C = MUS_OS * MUS_BLOCK }; static uint8_t d[C], all[C * B];
-    mus_out_t o; mus_out_init(&o, 0.25f); int up = 1, prev = 0;
+    mus_out_t o; mus_out_init(&o, 0.15f); int up = 1, prev = 0; const int mid = (int)MUS_MID;
     for (int b = 0; b < 40; b++) { mus_render(&o, NULL, MUS_BLOCK, d); for (int i = 0; i < C; i++) { if (abs(d[i] - prev) > 3) up = 0; prev = d[i]; } }
-    CHECK(up && d[0] == 128 && !memcmp(d, d + 1, sizeof d - 1), "power-on: rises gently to the middle, then dead silent");
-    const double lev[] = {1, 0.01}, least[] = {75, 35};
+    CHECK(up && d[0] == mid && !memcmp(d, d + 1, sizeof d - 1), "power-on: rises gently to its rest level, then dead silent");
+    const double lev[] = {1, 0.01}, least[] = {72, 32};
     for (int k = 0; k < 2; k++) {
         int lo = 255, hi = 0;
         for (int b = 0; b < B; b++) {
@@ -69,7 +69,7 @@ int main(void) {
         }
         for (int i = C; i < B * C; i++) { if (all[i] < lo) lo = all[i]; if (all[i] > hi) hi = all[i]; }
         const double sig = band(all + 4 * C, N, 850, 1150), nse = band(all + 4 * C, N, 1300, 14000), snr = 20 * log10(sig / nse), v = sig * 3.3 / 255 * sqrt(2);
-        CHECK(fabs(v / (0.25 * lev[k]) - 1) < 0.05 && lo > 100 && hi < 156, "level %g: D25 swings %.4f V, codes %d..%d", lev[k], v, lo, hi);
+        CHECK(fabs(v / (0.15 * lev[k]) - 1) < 0.05 && lo > 15 && hi < 65, "level %g: D25 swings %.4f V, codes %d..%d", lev[k], v, lo, hi);
         CHECK(snr > least[k], "level %g: rounding noise %.0f dB below the tone", lev[k], snr);
     }
     printf(fails ? "%d FAILED\n" : "all passed\n", fails); return fails != 0;

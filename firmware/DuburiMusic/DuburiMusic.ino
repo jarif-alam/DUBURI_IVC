@@ -19,10 +19,12 @@
 #error "Choose Tools > Board > ESP32 Dev Module: this sketch needs the DAC on D25"
 #endif
 
-/* Loudest swing on D25, in volts either side of the middle. Kept small to protect
- * the exciter even if the VOL knob is turned too far: the full 1.65 V would make the
- * amplifier clip and burn a 25 W exciter. */
-#define MAX_PEAK_V   0.25f
+/* Loudest swing on D25, in volts either side of the rest level. Chosen so that the VOL knob may
+ * stand anywhere, maximum included: the TPA3116D2 amplifies at most 63 times (36 dB), which
+ * gives 9.5 V, still below the point where a 12 V amplifier clips (about 11 V). Clipping is
+ * what crackles and what burns the exciter, so do not raise this. If it crackles before the knob
+ * reaches maximum, the board has an extra preamplifier: halve this number and upload again. */
+#define MAX_PEAK_V   0.15f
 
 #define BAUD         921600
 #define SLOTS        32                    /* buffer: 32 x 16 ms = half a second */

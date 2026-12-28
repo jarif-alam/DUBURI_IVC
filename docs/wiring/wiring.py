@@ -1880,7 +1880,7 @@ def build_tx_esp_only():
         "5. To send text again: upload  firmware/DuburiModem  once more.",
     ], size=13, lh=26)
     note_box(s, 440, 904, 1318, "Why it works without the small parts", [
-        "The firmware does their job: it keeps the signal on D25 small (0.25 V instead of 1.65 V), takes the deep bass out",
+        "The firmware does their job: it keeps the signal on D25 small (0.15 V instead of 1.65 V), keeps noise out",
         "and starts softly. The old modem firmware does not do this, so keep R1, C1 and C2 for sending text.",
     ], size=13, lh=26)
     port = laptop(s, 40, 890, "file:///.../pc/music.html", [("DUBURI Music", 13, "#1f2328", "bold"), ("Board ready", 10, "#1a7f37", "normal"),

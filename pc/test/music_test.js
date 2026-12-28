@@ -7,11 +7,11 @@ const { chromium } = require("playwright"), path = require("path"), { spawnSync 
 const ROOT = path.resolve(__dirname, "..", "..");
 let failed = 0; const check = (c, n, x) => { console.log((c ? "PASS " : "FAIL ") + n + (c || x === undefined ? "" : "  -> " + JSON.stringify(x))); failed += !c; };
 
-/* two seconds, 44.1 kHz stereo: 1 kHz and 60 Hz in both ears */
+/* two seconds, 44.1 kHz stereo: 1 kHz and 30 Hz in both ears */
 function wav(sec) {
   const n = 44100 * sec, b = Buffer.alloc(44 + 4 * n); b.write("RIFF", 0); b.writeUInt32LE(36 + 4 * n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20);
   b.writeUInt16LE(2, 22); b.writeUInt32LE(44100, 24); b.writeUInt32LE(176400, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(4 * n, 40);
-  for (let i = 0; i < n; i++) { const v = Math.round(9000 * Math.sin(2 * Math.PI * 1000 * i / 44100) + 9000 * Math.sin(2 * Math.PI * 60 * i / 44100)); b.writeInt16LE(v, 44 + 4 * i); b.writeInt16LE(v, 46 + 4 * i); }
+  for (let i = 0; i < n; i++) { const v = Math.round(9000 * Math.sin(2 * Math.PI * 1000 * i / 44100) + 9000 * Math.sin(2 * Math.PI * 30 * i / 44100)); b.writeInt16LE(v, 44 + 4 * i); b.writeInt16LE(v, 46 + 4 * i); }
   return b;
 }
 const FAKE = () => {
@@ -45,7 +45,7 @@ const FAKE = () => {
   const x = new Int16Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.length)).slice(16000, 48000);
   const tone = (f) => { let c = 0, s = 0; x.forEach((v, i) => { c += v * Math.cos(2 * Math.PI * f * i / 32000); s += v * Math.sin(2 * Math.PI * f * i / 32000); }); return 2 * Math.hypot(c, s) / x.length; };
   check(tone(1000) > 22000 && tone(1000) < 32767, "1 kHz arrives at the right pitch, close to full scale", tone(1000));
-  check(tone(60) < tone(1000) / 30, "60 Hz bass is taken out", tone(60) / tone(1000));
+  check(tone(30) < tone(1000) / 30, "30 Hz bass is taken out", tone(30) / tone(1000));
   await until(() => /two\.wav/.test(document.querySelector("#status").textContent)); check(true, "the next song starts by itself");
   await until(() => document.querySelector("#play").textContent === "Play"); check(true, "stops after the last song");
   check(await esp("over") === 0, "never sends more than the board can hold");
@@ -58,6 +58,9 @@ const FAKE = () => {
   await pg.click("#play"); await pg.waitForTimeout(100); await pg.evaluate(() => window.esp.unplug()); await until(() => /unplugged/.test(document.querySelector("#status").textContent));
   check(await pg.isVisible("#connect"), "unplugging is noticed");
   await pg.goto(url); await pg.evaluate(() => { window.esp.mute = true; }); await pg.click("#connect"); await until(() => /Upload firmware/.test(document.querySelector("#status").textContent)); check(true, "says so when the ESP32 has another firmware");
+  const lim = await pg.evaluate(() => { const L = new Function(LIMITER + "; return Limiter;")(), l = new L(0.95), at = (i) => (i > 20000 && i < 30000 ? 2.2 : 0.3) * Math.sin(2 * Math.PI * 1000 * i / 32000);
+    let top = 0, soft = 0, step = 0, last = 0; for (let i = 0; i < 90000; i++) { const y = l.next(at(i)); top = Math.max(top, Math.abs(y)); step = Math.max(step, Math.abs(y - last)); last = y; if (i > 200 && i < 19000) soft = Math.max(soft, Math.abs(y - at(i - 160))); } return { top, soft, step }; });
+  check(lim.top <= 0.9501 && lim.top > 0.9, "a sound far too loud is turned down, never cut off", lim); check(lim.soft < 1e-3, "a normal sound passes through untouched", lim); check(lim.step < 0.21, "no click where it turns down", lim);
   await pg.setViewportSize({ width: 380, height: 800 }); check(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "fits a narrow window");
   check(errs.length === 0, "no script errors", errs); await b.close(); console.log(failed ? failed + " FAILED" : "all passed"); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
