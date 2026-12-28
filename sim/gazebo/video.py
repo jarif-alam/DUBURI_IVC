@@ -87,17 +87,18 @@ print(f"duburi_gazebo.mp4: {frames / FPS:.0f} s")
 # ---- the same message part at every distance, one after the other
 pick = [s for d in (3, 10, 20, 30, 40, 50) for s in sends if s["what"] == "holding still" and round(s["d"]) == d]
 if len(pick) > 1:
-    Y = [np.clip(heard(s) * SCALE, -1, 1)[int(.45 * 48000):int(6.0 * 48000)] for s in pick]; loss = [s["level"] - pick[0]["level"] for s in pick]; gap = np.zeros(int(.8 * 48000)); n = len(pick); h = 596 // n
+    Y = [np.clip(heard(s) * SCALE, -1, 1)[int(.45 * 48000):int(6.0 * 48000)] for s in pick]; loss = [s["level"] - pick[0]["level"] for s in pick]; gap = np.zeros(int(.8 * 48000)); n = len(pick); h = 590 // n
     base = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(base); d.text((40, 22), "What the waterproof CCTV mic on the bot gets", font=F(26, True), fill=INK)
-    d.text((40, 60), f"{MODE} mode, 4.5 W. No automatic gain, one scale for all: far away really is this quiet. What stays is the noise of the pool, the thrusters and the mic itself. Calculated, not recorded.", font=F(15), fill=DIM)
+    d.text((40, 60), f"{MODE} mode, 4.5 W. Calculated, not recorded. No automatic gain, one scale for all: far away it really is this quiet.", font=F(15), fill=DIM)
+    d.text((40, 80), "What stays the same is the noise of the pool, the thrusters and the microphone itself.", font=F(15), fill=DIM)
     for i, (s, y) in enumerate(zip(pick, Y)):
-        m = 100 + h * i + h // 2; d.text((40, m - 20), f"{s['d']:.0f} m", font=F(28, True), fill=INK); d.text((1120, m - 12), "loudest" if i == 0 else f"{loss[i]:.0f} dB", font=F(18, True), fill=DIM)
+        m = 112 + h * i + h // 2; d.text((40, m - 20), f"{s['d']:.0f} m", font=F(28, True), fill=INK); d.text((1140, m - 12), "loudest" if i == 0 else f"{loss[i]:.0f} dB", font=F(18, True), fill=DIM)
         for x, q in enumerate(np.array_split(y, 960)): d.line([(160 + x, m - q.max() * (h / 2 - 5)), (160 + x, m - q.min() * (h / 2 - 5))], fill=(38, 116, 112))
     a = np.concatenate([v for y in Y for v in (y, gap)])
     wavfile.write(OUT + "/distances.wav", 48000, (a * 32000).astype("<i2")); seg = len(Y[0]) + len(gap)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", OUT + "/distances.wav", "-c:v", "libx264", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUT + "/distances.mp4"], stdin=subprocess.PIPE)
     for f in range(int(len(a) / 48000 * FPS)):
-        im = base.copy(); d = ImageDraw.Draw(im); i, k = divmod(int(f / FPS * 48000), seg); y0 = 100 + h * i
+        im = base.copy(); d = ImageDraw.Draw(im); i, k = divmod(int(f / FPS * 48000), seg); y0 = 112 + h * i
         if i < n: d.rounded_rectangle([24, y0 + 3, W - 24, y0 + h - 3], 10, outline=ORG, width=3); x = 160 + min(960, 960 * k / len(Y[i])); d.line([(x, y0 + 8), (x, y0 + h - 8)], fill=INK, width=2)
         p.stdin.write(im.tobytes())
     p.stdin.close(); p.wait(); print("distances.mp4, distances.wav:", "  ".join(f"{s['d']:.0f} m {r:+.0f} dB" for s, r in zip(pick, loss)))
