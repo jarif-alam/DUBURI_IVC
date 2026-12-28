@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The whole DUBURI IVC test in Gazebo, with one command (Ubuntu 24.04; a graphics card is not needed).
 #   ./run.sh setup      once: installs Gazebo Harmonic and the rest (asks for sudo)
-#   ./run.sh            flies the mission, works out the sound, writes out/duburi_gazebo.mp4 and tables (about 6 min)
+#   ./run.sh            flies the mission, works out the sound, writes out/duburi_gazebo.mp4 and tables (about 7 min)
 #   ./run.sh live       the same, and you can watch: in a window, or in the browser at http://localhost:6080/vnc.html
 # STOPS="5 30" ./run.sh   only these distances (m), for a quick try     AMP_GAIN=20   what the amplifier multiplies by
 set -euo pipefail
@@ -28,7 +28,7 @@ if [ "${1:-}" = live ]; then
 else
   RTF=${RTF:-6} $PY make_world.py; gz sim -s -r --headless-rendering -v 1 pool.sdf >"$OUT/gazebo.log" 2>&1 & pids+=($!); sleep 4
 fi
-echo "== 1/3  the ROV drives and sends"; $PY -u mission.py "$OUT"
+echo "== 1/3  the bot drives, the speaker sends"; $PY -u mission.py "$OUT"
 kill "${pids[@]}" 2>/dev/null || true; pids=()
 echo "== 2/3  sound in the water, and what the receiver reads"; $PY sound.py "$OUT" mission range | tee "$OUT/results.txt"
 echo "== 3/3  video"; $PY video.py "$OUT"; rm -rf "$OUT/cam"

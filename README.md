@@ -153,7 +153,7 @@ duburi_ivc/
 │   └── DUBURI_IVC_Guide.pdf  প্রথম দিকের (অক্টোবর) গাইড, পুরনো hardware; ইতিহাসের জন্য রাখা
 ├── GAZEBO_CLI_TASK.md        Claude Code-কে দিলে নিজেই Gazebo test চালায়
 ├── sim/                      computer-এ virtual pool / ঘর simulation আর তার ফল
-│   └── gazebo/               Gazebo-তে পুল + ROV + CCTV mic: ./run.sh setup, তারপর ./run.sh live
+│   └── gazebo/               Gazebo-তে পুল, কোণায় speaker, bot-এ CCTV mic: ./run.sh setup, তারপর ./run.sh live
 └── tests/                    modem code-এর unit test (C)
 ```
 

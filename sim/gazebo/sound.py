@@ -4,20 +4,24 @@
   python3 sound.py out_folder [mission|range]
 
 The real firmware/DuburiSender plays every message (tests/sender_on_pc) -> amplifier -> exciter in the PETG
-mug -> echoes of the pool, from the place and heading the ROV has in Gazebo at that moment -> microphone
--> AGC, LM386, ESP32 ADC -> the receiver code of firmware/DuburiModem. A calculation, not a measurement."""
-import csv, ctypes as ct, json, os, subprocess, sys, tempfile, time, wave
+mug in the corner -> echoes of the pool, at the place the bot has in Gazebo at that moment, plus the noise of
+its thrusters -> waterproof CCTV microphone on the bot -> AGC, LM386, ESP32 ADC -> the receiver code of firmware/DuburiModem. A calculation, not a measurement."""
+import csv, ctypes as ct, json, os, subprocess, sys, tempfile, time
 os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 from multiprocessing import Pool
 import numpy as np, scipy.signal as sg
+from scipy.io import wavfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "../.."); sys.path[:0] = [os.path.join(HERE, "..")]; sys.dont_write_bytecode = True
 import pool_sim as ps
-from make_world import L, W, D, MIC
+from make_world import DEPTH, HEAD, L, MIC, SPEAKER, W, D, at
 FA, C, FS_ADC = ps.FA, ps.C_SOUND, 50600.0
 MODES = {"WATER": 0, "LOW": 2}
 AMP_GAIN = float(os.environ.get("AMP_GAIN", "20"))        # VOL full, 26 dB: 0.30 V on D25 -> 6 V -> 4.5 W into 4 ohm. A guess, not measured
-QUIET, THRUSTER = 90.0, 130.0                             # dB re 1 uPa, 2.9-8.9 kHz: a quiet pool; ROV thrusters at cruise, 1 m away
-MICS = {"cctv_soft": "CCTV mic, thin silicone skin", "cctv_hard": "CCTV mic, closed hard case", "piezo": "Piezo disc hydrophone"}
+QUIET, THRUSTER = 90.0, 130.0                             # dB re 1 uPa, 2.9-8.9 kHz: a quiet pool; the bot's thrusters at 1 m when they push 8.3 N in all. A guess, not measured
+THR_DIST = 0.3                                            # m from the thrusters to the microphone
+thruster_db = lambda newton: THRUSTER + 20 * np.log10(max(newton, .01) / 8.3 / THR_DIST)
+FACE = (np.cos(HEAD), np.sin(HEAD), 0.0)
+MICS = {"cctv_hard": "Waterproof CCTV mic, hard case", "cctv_soft": "CCTV mic, thin silicone skin", "piezo": "Piezo disc hydrophone"}
 TMP = os.path.join(tempfile.gettempdir(), "duburi_gz"); os.makedirs(TMP, exist_ok=True)
 LIB, FW = os.path.join(TMP, "am.so"), os.path.join(ROOT, "firmware/DuburiModem/")
 with np.load(os.path.join(HERE, "mug_response.npz")) as _m: mug = {k: _m[k] for k in _m.files}
@@ -46,9 +50,9 @@ def firmware(jobs):
 
 
 # ------------------------------------------------------------------ water
-def pool_dir(src, face, tmax=.35):
+def pool_dir(src, face, rcv, tmax=.35):
     """Echoes of the pool (mirror images), sorted by the direction in which each left the mug (9 cones)."""
-    s, r, dims = (src[0], src[1], -src[2]), (MIC[0], MIC[1], -MIC[2]), (L, W, D); n = [int(tmax * C / (2 * q)) + 2 for q in dims]; ir = np.zeros((9, int(tmax * FA) + 2))
+    s, r, dims = (src[0], src[1], -src[2]), (rcv[0], rcv[1], -rcv[2]), (L, W, D); n = [int(tmax * C / (2 * q)) + 2 for q in dims]; ir = np.zeros((9, int(tmax * FA) + 2))
     g = np.meshgrid(*[np.arange(-k, k + 1) for k in n], indexing="ij", sparse=True)
     for px in (0, 1):
         for py in (0, 1):
@@ -71,15 +75,15 @@ def through(v, ir, i):
 
 
 def travel(v, pose, i):
-    """v played along a path: pose(t) -> (place, face direction). Pieces of 0.25 s when moving, 3 s when standing."""
-    p0, p1 = pose(0)[0], pose(len(v) / FA)[0]; hop = int((.25 if np.linalg.norm(np.subtract(p1, p0)) > .5 else 3) * FA); fade = int(.02 * FA)
-    out = np.zeros(len(v) + int(.36 * FA)); e = 0; r = np.ones(fade); r = np.linspace(0, 1, fade)
+    """v played while the bot moves: pose(t) -> place of the microphone. Pieces of 0.25 s when moving, 3 s when standing."""
+    p0, p1 = pose(0), pose(len(v) / FA); hop = int((.25 if np.linalg.norm(np.subtract(p1, p0)) > .5 else 3) * FA); fade = int(.02 * FA)
+    out = np.zeros(len(v) + int(.36 * FA)); r = np.linspace(0, 1, fade)
     for a in range(0, len(v), hop):
         b = min(len(v), a + hop + fade); w = v[a:b].copy()
         if a: w[:min(fade, len(w))] *= r[:len(w)]
         if a + hop < len(v): w[hop:] *= (1 - r)[:len(w) - hop]
-        ir = pool_dir(*pose((a + hop / 2) / FA)); y = through(w, ir, i); m = min(len(y), len(out) - a); out[a:a + m] += y[:m]; e = max(e, (ir.sum(0) ** 2).sum())
-    return out[:len(v)], e
+        ir = pool_dir(SPEAKER, FACE, pose((a + hop / 2) / FA)); y = through(w, ir, i); m = min(len(y), len(out) - a); out[a:a + m] += y[:m]
+    return out[:len(v)]
 
 
 def noise(n, thr_db, rng):
@@ -94,7 +98,7 @@ def housing_loss(fq, kind, rng):
     """Pressure at the capsule / pressure in the water. The capsule itself hears 20 Hz - 20 kHz; what counts under
     water is its cover: water has to push the cover in to squeeze the air behind it (stiffness, water mass, air)."""
     if kind == "piezo": return np.ones_like(fq, complex)
-    w = 2 * np.pi * np.maximum(fq, 1); P0 = 1.4 * (101325 + 998 * 9.81 * -MIC[2])
+    w = 2 * np.pi * np.maximum(fq, 1); P0 = 1.4 * (101325 + 998 * 9.81 * -DEPTH)
     if kind == "cctv_soft": V = rng.uniform(.2, 1.0) * 1e-6; r = (3 * V / (4 * np.pi)) ** (1 / 3); M = 998 / (4 * np.pi * r); K = rng.uniform(0, 2) * P0 / V; q = rng.uniform(3, 8)
     else:
         a, h, E = rng.uniform(.010, .015), rng.uniform(.0015, .0025), 2.2e9; V = rng.uniform(3, 10) * 1e-6
@@ -102,19 +106,27 @@ def housing_loss(fq, kind, rng):
     Ka = P0 / V; R = np.sqrt((K + Ka) * M) / q; return Ka / (Ka + K - w * w * M + 1j * w * R)
 
 
+class Average:
+    """A microphone in the middle of what is likely, the same one for every distance. (The range table varies it.)"""
+    def __init__(self, seed): self.r = np.random.default_rng(seed)
+    def uniform(self, a, b): return (a + b) / 2
+    def __getattr__(self, name): return getattr(self.r, name)
+
+
 def hp1(x, fc): b, a = sg.bilinear([1 / (2 * np.pi * fc), 0], [1 / (2 * np.pi * fc), 1], FA); return sg.lfilter(b, a, x)
 def lp1(x, fc): b, a = sg.bilinear([1.], [1 / (2 * np.pi * fc), 1.], FA); return sg.lfilter(b, a, x)
 
 
 def microphone(p, kind, rng):
-    """Sound in the water (uPa) -> the numbers the ESP32's ADC gives, and the sound as heard (for listening)."""
+    """Sound in the water (uPa) -> the numbers the ESP32's ADC gives, and the sound at the capsule in Pa, before any
+    automatic gain: as loud as it really arrives (for listening)."""
     N = int(2 ** np.ceil(np.log2(len(p)))); fq = np.fft.rfftfreq(N, 1 / FA); x = np.fft.irfft(np.fft.rfft(p, N) * housing_loss(fq, kind, rng), N)[:len(p)]
     own = rng.uniform(70, 80) if kind == "piezo" else 94 + 26 - rng.uniform(50, 62)      # own noise, dB re 1 uPa: cheap capsules have 50-62 dB signal to noise at 94 dB SPL
     g = rng.standard_normal(len(x)); x = sg.sosfilt(sg.butter(2, 20000, fs=FA, output="sos"), x + g * 10 ** (own / 20) / np.sqrt(ps.band_power(g, 100, 16000)))
-    act = slice(FA // 2, -FA // 2); v = hp1(x, 80); v = np.clip(v * .3 / np.sqrt(np.mean(v[act] ** 2)), -3, 3)     # automatic gain
+    act = slice(FA // 2, -FA // 2); raw = hp1(x, 80); v = np.clip(raw * .3 / np.sqrt(np.mean(raw[act] ** 2)), -3, 3)     # automatic gain
     v = hp1(v, 720); v = np.clip(v * 1.7 / np.percentile(abs(v[act]), 99.9), -1.9, 1.9)                             # 22 nF, LM386 just below clipping
     y = lp1(hp1(v, 20), 10300) / 4.67
-    return ps.adc(y / .00075, FS_ADC, rng, offset=1.32 / .00075), y
+    return ps.adc(y / .00075, FS_ADC, rng, offset=1.32 / .00075), raw * 1e-6
 
 
 # ------------------------------------------------------------------ receiver: the real code
@@ -143,15 +155,13 @@ def receive(x, mode):
 def _mission(a):
     s, mode, v, track, out = a; T, i = np.array(track), 0; rng = np.random.default_rng(int(s["t"] * 10) + MODES[mode])
     def pose(t):
-        j = min(np.searchsorted(T[:, 0], s["t"] + t), len(T) - 1); x, y, z, yaw = T[j, 1:5]; f = (-np.cos(yaw), -np.sin(yaw), 0.)   # the mug sits at the tail
-        return (x + .30 * f[0], y + .30 * f[1], z - .08), f
-    p, e = travel(v * AMP_GAIN, pose, i); w = T[(T[:, 0] >= s["t"]) & (T[:, 0] <= s["t"] + len(v) / FA)]
-    thr = THRUSTER + 20 * np.log10(max(w[:, 5].mean(), .01) / 8.3) + 10 * np.log10(e); n = noise(len(p), thr, rng); res = {}
+        j = min(np.searchsorted(T[:, 0], s["t"] + t), len(T) - 1); x, y, z, yaw = T[j, 1:5]; return x + MIC[0] * np.cos(yaw), y + MIC[0] * np.sin(yaw), z + MIC[2]
+    p = travel(v * AMP_GAIN, pose, i); w = T[(T[:, 0] >= s["t"]) & (T[:, 0] <= s["t"] + len(v) / FA)]
+    thr = thruster_db(w[:, 5].mean()); n = noise(len(p), thr, rng); res = {}
     for k in MICS:
-        x, y = microphone(p + n, k, rng); text, snr, npk = receive(x, mode); res[k] = dict(text=text, snr=snr, packets=npk)
-        if k == "cctv_soft":
-            y = sg.resample_poly(y, 6, 25); y = np.clip(y / np.percentile(abs(y), 99.9) * .7, -1, 1)
-            with wave.open(f"{out}/{s['text'].strip('!').replace('=', '')}_{mode}.wav", "wb") as f: f.setparams((1, 2, 48000, 0, "NONE", "")); f.writeframes((y * 32767).astype("<i2").tobytes())
+        x, y = microphone(p + n, k, Average(3)); text, snr, npk = receive(x, mode); res[k] = dict(text=text, snr=snr, packets=npk)
+        if k == "cctv_hard":
+            wavfile.write(f"{out}/{s['text'].strip('!').replace('=', '')}_{mode}.wav", 48000, sg.resample_poly(y, 6, 25).astype(np.float32))   # in Pa: not made equally loud
     return dict(s, mode=mode, level=round(20 * np.log10(np.sqrt(np.mean(p[abs(np.interp(np.arange(len(p)), np.arange(len(v)), v)) > .01] ** 2))), 1), thruster=round(float(thr), 1), mics=res)
 
 
@@ -161,26 +171,28 @@ def mission(out):
     with Pool() as p: R = p.map(_mission, [(s, m, v, track, out) for (s, m), v in zip([(s, m) for s in sends for m in MODES], V)], 1)
     json.dump(R, open(out + "/results.json", "w"), indent=1)
     print(f"{'':8s}{'':6s}{'sound at mic':>13s}  " + "  ".join(f"{v:30s}" for v in MICS.values()))
-    for r in R: print(f"{r['d']:4.0f} m  {r['mode']:6s}{r['level']:9.0f} dB   " + "  ".join(f"{(m['text'] or '-'):8s} SNR {m['snr'] if m['snr'] is not None else '-':<5}          " for m in r["mics"].values()) + f" sent {r['text']} ({r['what']})")
+    for r in R: print(f"{r['d']:4.0f} m  {r['mode']:6s}{r['level']:9.0f} dB   " + "  ".join(f"{(m['text'] or '-'):8s} SNR {m['snr'] if m['snr'] is not None else '-':<5}          " for m in r["mics"].values()) + f" sent {r['text']} ({r['what']}, thruster noise {r['thruster']:.0f} dB)")
 
 
-POWER = {"4.5 W": 0, "0.45 W": -10, "0.045 W": -20}
+THRUST = {"off": 0, "holding still": .7, "driving": 9.0, "full power": 28.0}      # N, all thrusters together
+DIST = (5, 10, 20, 30, 40, 50)
 def _range(a):
-    d, mode, k, v = a; rng = np.random.default_rng(1000 * d + k * 10 + MODES[mode]); u = rng.uniform(-1, 1, 3); yaw = np.pi + .6 * u[0]
-    src = (MIC[0] + d, MIC[1] + 2 * u[1], MIC[2] + .7 * u[2]); p = travel(v * AMP_GAIN, lambda t: (src, (np.cos(yaw), np.sin(yaw), 0.)), k)[0]; n = noise(len(p), 0, rng); s = rng.integers(1 << 30)
-    return d, mode, {(m, w): receive(microphone(p * 10 ** (g / 20) + n, m, np.random.default_rng(s))[0], mode)[0] == "Hi" for m in MICS for w, g in POWER.items()}
+    d, mode, k, v = a; rng = np.random.default_rng(1000 * d + k * 10 + MODES[mode]); u = rng.uniform(-1, 1, 3); a, b = at(d + .5 * u[0]); side = u[1] * min(3, .2 * d) * (d < 45)
+    mic = (a - side * np.sin(HEAD), b + side * np.cos(HEAD), DEPTH + .7 * u[2]); p = travel(v * AMP_GAIN, lambda t: mic, k); s = rng.integers(1 << 30, size=2)
+    N = {w: noise(len(p), thruster_db(g), np.random.default_rng(s[0])) for w, g in THRUST.items()}
+    return d, mode, {(m, w): receive(microphone(p + N[w], m, np.random.default_rng(s[1]))[0], mode)[0] == "Hi" for m in MICS for w in THRUST}
 
 
 def range_(out, N=8):
-    V = dict(zip(MODES, firmware([(m, "Hi", 1) for m in MODES])))
-    J = [(d, m, k, V[m]) for d in (5, 10, 20, 30, 40) for m in MODES for k in range(N)]
+    V = dict(zip(MODES, firmware([(m, "Hi", 2) for m in MODES])))
+    J = [(d, m, k, V[m]) for d in DIST for m in MODES for k in range(N)]
     with Pool() as p: R = p.map(_range, J, 1)
-    T = {f"{m}|{w}|{mode}|{d}": sum(r[2][m, w] for r in R if r[:2] == (d, mode)) for m in MICS for w in POWER for mode in MODES for d in (5, 10, 20, 30, 40)}
+    T = {f"{m}|{w}|{mode}|{d}": sum(r[2][m, w] for r in R if r[:2] == (d, mode)) for m in MICS for w in THRUST for mode in MODES for d in DIST}
     json.dump(dict(N=N, table=T), open(out + "/range.json", "w"), indent=1)
-    print(f"messages read out of {N}, each sent once, different mugs, places and microphones\n{'':32s}{'':9s}{'':7s}" + "".join(f"{d:>5d} m" for d in (5, 10, 20, 30, 40)))
+    print(f"messages read out of {N}, every packet twice; different mugs, places and microphones\n{'':32s}{'thrusters':15s}{'':7s}" + "".join(f"{d:>5d} m" for d in DIST))
     for m in MICS:
-        for w in POWER:
-            for mode in MODES: print(f"{MICS[m]:32s}{w:9s}{mode:7s}" + "".join(f"{T[f'{m}|{w}|{mode}|{d}']:>7d}" for d in (5, 10, 20, 30, 40)))
+        for w in THRUST:
+            for mode in MODES: print(f"{MICS[m]:32s}{w:15s}{mode:7s}" + "".join(f"{T[f'{m}|{w}|{mode}|{d}']:>7d}" for d in DIST))
 
 
 if __name__ == "__main__":
