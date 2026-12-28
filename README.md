@@ -18,7 +18,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | **কোন তার কোন গর্তে, ধাপে ধাপে tick দিয়ে** | [`docs/connection_guide.html`](docs/connection_guide.html) (download করে browser-এ খোলো) |
 | **প্রতিটা জিনিসের গর্তের তালিকা (লেখায়)** | [`docs/wiring/placement.md`](docs/wiring/placement.md) |
 | **পানির নিচের exciter housing (CAD, 3D print)** | [`hardware/housing/`](hardware/housing/): STEP, STL, মাপ আর কারণ |
-| **ESP32-এ code upload করতে** | [`firmware/DuburiModem/`](firmware/DuburiModem/), নিচে "Firmware" অংশ |
+| **ESP32-এ code upload করতে** | Sender: [`firmware/DuburiSender/`](firmware/DuburiSender/), receiver: [`firmware/DuburiModem/`](firmware/DuburiModem/), নিচে "Firmware" অংশ |
 | **পাঠাতে / পেতে (PC-র page)** | [`pc/sender.html`](pc/sender.html), [`pc/receiver.html`](pc/receiver.html) |
 | **ফোন দিয়ে শুনতে** | [`pc/phone_receiver.html`](pc/phone_receiver.html) |
 | **পুরো বাংলা গাইড (কেনাকাটা, wiring, test, সমস্যা)** | [`docs/TEXT_MODEM_GUIDE.md`](docs/TEXT_MODEM_GUIDE.md) |
@@ -57,7 +57,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | ছবি | কী | কোথায় |
 |---|---|---|
 | [`tx_water_notrim_wiring.png`](docs/wiring/tx_water_notrim_wiring.png) | **Sender, পানির নিচে, trimmer ছাড়া** (XH-M542 12 V + exciter tube) | পানি |
-| [`tx_esp_only_wiring.png`](docs/wiring/tx_esp_only_wiring.png) | গান বাজানো: PC → USB → ESP32 → amp, বাড়তি কোনো part ছাড়া | পানি / বাতাস |
+| [`tx_esp_only_wiring.png`](docs/wiring/tx_esp_only_wiring.png) | **Sender + গান, সবচেয়ে সহজ:** PC → USB → ESP32 → amp, বাড়তি কোনো part ছাড়া | পানি / বাতাস |
 | [`tx_music_wiring.png`](docs/wiring/tx_music_wiring.png) | গান বাজানো: phone-এর 3.5 mm plug থেকে | পানি / বাতাস |
 | [`tx_water_wiring.png`](docs/wiring/tx_water_wiring.png) | Sender, পানির নিচে, RV1 trimmer সহ | পানি |
 | [`tx_wiring.png`](docs/wiring/tx_wiring.png) | Sender, বাতাসে (PAM8403 5 V + speaker) | বাতাস |
@@ -80,13 +80,22 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 
 ## Firmware (ESP32)
 
-**দুই board-এ একই firmware যায়।** শুধু `config.h`-এ `NODE_ID` আলাদা।
+দুটো firmware আছে:
+
+| Firmware | কোন board-এ | Circuit |
+|---|---|---|
+| [`DuburiSender`](firmware/DuburiSender/DuburiSender.ino) | sender: লেখা পাঠায় **আর** YouTube / গান বাজায় | [শুধু ESP32 + amp](docs/wiring/tx_esp_only_wiring.png) |
+| [`DuburiModem`](firmware/DuburiModem/DuburiModem.ino) | receiver। Sender হিসেবেও চলে, তবে শুধু filter-ওয়ালা circuit-এ | বাকি সব circuit |
+
+দুটোর সুর আর packet হুবহু এক, তাই একটা আরেকটার কথা বোঝে।
+
+**Upload করা:**
 
 1. Arduino IDE 2.x → File → Preferences → Boards Manager URL:
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
    → Boards Manager-এ "esp32 by Espressif Systems" **3.x** install করো।
-2. [`firmware/DuburiModem/DuburiModem.ino`](firmware/DuburiModem/DuburiModem.ino) খোলো। Board: **ESP32 Dev Module**।
-3. [`config.h`](firmware/DuburiModem/config.h):
+2. `.ino` ফাইলটা খোলো। Board: **ESP32 Dev Module**।
+3. `DuburiSender` যেমন আছে তেমনই upload করো (`NODE_ID 1`)। `DuburiModem` হলে [`config.h`](firmware/DuburiModem/config.h)-এ:
    - Sender board: `NODE_ID 1`, `PEER_ID 2`
    - Receiver board: `NODE_ID 2`, `PEER_ID 1`
 4. Upload করো। তারপর **Serial Monitor বন্ধ করো**, নাহলে web page port খুলতে পারবে না।
@@ -97,10 +106,13 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | **D34** | শব্দ ঢোকে (receiver), ADC |
 | **GND** | সবার সাথে common ground |
 
-### গান বাজানোর firmware
+### DuburiSender: লেখা আর গান একসাথে
 
-[`firmware/DuburiMusic/`](firmware/DuburiMusic/) ESP32-কে USB speaker বানায়। একইভাবে upload করো, তারপর Chrome বা Edge-এ [`pc/music.html`](pc/music.html) খুলে গান বাছো, বা **Play a tab's sound** দিয়ে YouTube-এর tab-এর শব্দ বাজাও।
-D25-এর signal ইচ্ছা করে ছোট (0.15 V) রাখা, যাতে exciter না পোড়ে। লেখা পাঠাতে হলে আবার `DuburiModem` upload করতে হবে।
+- Chrome বা Edge-এ [`pc/sender.html`](pc/sender.html) → **Connect board**। লেখা পাঠাও, অথবা **Play a tab's sound** দিয়ে YouTube-এর tab, বা **Choose songs** দিয়ে PC-র গান বাজাও।
+- গান চলার মাঝে লেখা পাঠালে গান থামে, লেখা যায়, তারপর গান আবার চলে।
+- শব্দ বাড়ানো-কমানো শুধু amplifier-এর VOL knob দিয়ে। D25-এর signal ইচ্ছা করে ছোট (0.15 V), যাতে knob যেখানেই থাকুক শব্দ না ফাটে আর exciter না পোড়ে।
+- কিছু না বাজলে D25 ঠিক 0 V-এ থাকে, তাই চুপ।
+- এই board শোনে না, শুধু পাঠায়। Receiver board-এ `DuburiModem` থাকবে, আর দুটোতে একই mode বাছতে হবে।
 
 ---
 
@@ -125,7 +137,8 @@ Chrome বা Edge-এ file খোলো → **Connect board** → ESP32-এর 
 
 ```
 duburi_ivc/
-├── firmware/DuburiModem/     ESP32 code (config.h শুধু এটাই বদলাও)
+├── firmware/DuburiSender/    sender + গান (এক ফাইল)
+├── firmware/DuburiModem/     receiver / পুরো modem (config.h শুধু এটাই বদলাও)
 ├── hardware/housing/         exciter housing: STEP, STL, DXF, CAD script
 ├── pc/                       sender.html, receiver.html, phone_receiver.html
 │   └── test/                 page-এর automatic test
@@ -148,7 +161,10 @@ duburi_ivc/
 
 ```bash
 make -C tests && ./tests/test_core && ./tests/test_text   # modem unit test (+ sim/libamcore.so)
+./tests/test_sender                                        # DuburiSender: সুর, noise, receiver পড়তে পারে কিনা
 node pc/test/ui_test.js                                    # web page test (Playwright + Chromium)
+node pc/test/sender_test.js                                # আসল page + আসল DuburiSender (PC-তে চলে) + receiver
+xvfb-run -a node pc/test/tab_test.js                       # YouTube-এর মতো আরেকটা tab-এর শব্দ
 node pc/test/audio_test.js                                 # ল্যাপটপ speaker/mic mode
 node pc/test/phone_test.js                                 # ফোন receiver
 python3 pc/test/make_vectors.py && node pc/test/amcore_test.js   # JavaScript modem == C modem
@@ -165,6 +181,7 @@ Python package: `numpy scipy matplotlib schemdraw`।
 
 ## অবস্থা
 
-- Firmware 2.1 (AIR / WATER / LOW, channel test, দুই copy মিলিয়ে decode)। সব unit আর page test pass করে।
+- DuburiModem 2.1 (AIR / WATER / LOW, channel test, দুই copy মিলিয়ে decode), DuburiSender 3.0 (লেখা + গান)। সব unit আর page test pass করে।
+- DuburiSender আসল ESP32 আর exciter-এ এখনো যাচাই বাকি; test হয়েছে PC-তে, আসল code আর receiver-এর আসল decoder দিয়ে।
 - Simulation-এ দুর্বল mic-এ LOW mode WATER-এর চেয়ে 15–25 dB বেশি margin দেয় ([`sim/results/low_band_stress.txt`](sim/results/low_band_stress.txt))।
 - **আসল pool-এ এখনো পুরো পরীক্ষা হয়নি।** প্রথমে Channel test চালাও, তারপর mode বেছে নাও।

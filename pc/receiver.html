@@ -906,64 +906,92 @@ function parseLine(raw) {
   if (m.kind === "SPECTRUM") m.vals = (m.f.db || "").split(",").filter((t) => t !== "").map(Number);
   return m;
 }
-const STATUS_KINDS = new Set(["SCOPE", "STATS", "ADC", "LEVEL", "SPECTRUM"]);
+const STATUS_KINDS = new Set(["SCOPE", "STATS", "ADC", "LEVEL", "SPECTRUM", "MUSIC"]);
 /* The in-page boards below (demo, computer audio) run the AIR/WATER modem only. */
 const ESP32_ONLY = { low: "ERR LOW mode needs an ESP32 board (firmware 2.1 or newer)", test: "ERR the channel test (probe / spectrum) needs an ESP32 board (firmware 2.1 or newer)" };
 const qBand = (q) => (q >= 10 ? "good" : q >= 7 ? "warn" : "bad");
 const qWord = (q) => (q >= 10 ? "good" : q >= 7 ? "OK" : "weak");
 
-/* ---------- Real board over Web Serial ---------- */
+/* ---------- Real board over Web Serial ----------
+   opts.bauds: speeds to try, first the usual one. With more than one, a speed counts as right when
+   the board answers "info". opts.onMore(n): the board can take n more blocks of music (single
+   bytes FA / FB between the lines; they never occur in UTF-8 text). */
 class SerialLink {
-  constructor(onLine, onClose) {
+  constructor(onLine, onClose, opts) {
     this.onLine = onLine; this.onClose = onClose; this.isDemo = false;
+    this.bauds = (opts && opts.bauds) || [115200]; this.onMore = (opts && opts.onMore) || null;
     this.port = null; this.buf = ""; this.alive = false; this.wq = Promise.resolve();
   }
   async connect() {
-    const port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 115200 });
-    this.port = port; this.alive = true;
-    this.writer = port.writable.getWriter();
+    this.port = await navigator.serial.requestPort();
     this.enc = new TextEncoder();
+    for (let i = 0; ; i++) {
+      await this._open(this.bauds[i]);
+      const last = i + 1 === this.bauds.length;
+      if (this.bauds.length < 2 || await this._answers() || (last && this.alive)) { this.answered = true; return; }
+      if (last || !this.alive) throw new Error("the board was unplugged");
+      await this._cleanup();
+    }
+  }
+  async _open(baud) {
+    const port = this.port;
+    await port.open({ baudRate: baud, bufferSize: 65536 });
+    this.baud = baud; this.buf = ""; this.answered = false; this.alive = true; this.wq = Promise.resolve();
+    this.writer = port.writable.getWriter();
     this._onDisc = () => this._lost("The board was unplugged.");
     if (port.addEventListener) port.addEventListener("disconnect", this._onDisc);
-    this._readLoop();
+    this.loop = this._readLoop();
+  }
+  async _answers() {          /* opening the port may restart the board: give it 2.4 s */
+    for (let i = 0; i < 24 && this.alive && !this.answered; i++) {
+      if (i % 4 === 0) this.send("\ninfo");
+      await sleep(100);
+    }
+    return this.answered;
   }
   async _readLoop() {
     const port = this.port;
     while (this.alive && port.readable) {
-      const dec = new TextDecoderStream();
-      this.pipe = port.readable.pipeTo(dec.writable).catch(() => {});
-      this.reader = dec.readable.getReader();
+      const dec = new TextDecoder();
+      const reader = this.reader = port.readable.getReader();
       try {
         for (;;) {
-          const { value, done } = await this.reader.read();
+          const { value, done } = await reader.read();
           if (done) break;
-          if (value) this._feed(value);
+          if (value) this._feed(value, dec);
         }
-      } catch (e) {
+      } catch (e) {            /* a glitch on the line: open a new reader. Unplugged: readable is null */
         if (this.alive && !port.readable) { this._lost("Lost the board (" + (e && e.message ? e.message : e) + ")."); return; }
       } finally {
-        try { this.reader.releaseLock(); } catch (_) { /* already released */ }
+        try { reader.releaseLock(); } catch (_) { /* already released */ }
       }
-      await this.pipe;
     }
     if (this.alive) this._lost("The board stopped answering.");
   }
-  _feed(chunk) {
-    this.buf += chunk;
+  _feed(bytes, dec) {
+    let more = 0;
+    for (const c of bytes) if (c >= 0xF8) more++;
+    if (more) {
+      const text = bytes.filter((c) => c < 0xF8), n = bytes.filter((c) => c === 0xFA || c === 0xFB).length;
+      if (n && this.onMore) this.onMore(n);
+      bytes = text;
+    }
+    this.buf += dec.decode(bytes, { stream: true });
     let i;
     while ((i = this.buf.indexOf("\n")) >= 0) {
       const line = this.buf.slice(0, i).replace(/\r/g, "");
       this.buf = this.buf.slice(i + 1);
-      this.onLine(line);
+      if (/^INFO\b.* mode=/.test(line)) this.answered = true;
+      if (this.answered || this.bauds.length < 2) this.onLine(line);          /* before that: maybe the wrong speed, rubbish */
     }
-    if (this.buf.length > 8192) { this.onLine(this.buf); this.buf = ""; }
+    if (this.buf.length > 8192) { this.onLine(this.buf.slice(0, 200)); this.buf = ""; }
   }
-  send(line) {
+  send(line) { return this.sendBytes(this.enc.encode(line + "\n")); }
+  sendBytes(data) {
     if (!this.alive) return Promise.resolve();
-    const data = this.enc.encode(line + "\n");
-    this.wq = this.wq.then(() => this.writer.write(data)).catch((e) => {
-      if (this.alive) this._lost("Could not write to the board (" + (e && e.message ? e.message : e) + ").");
+    const w = this.writer;
+    this.wq = this.wq.then(() => w.write(data)).catch((e) => {
+      if (this.alive && w === this.writer) this._lost("Could not write to the board (" + (e && e.message ? e.message : e) + ").");
     });
     return this.wq;
   }
@@ -978,10 +1006,9 @@ class SerialLink {
     const port = this.port;
     if (port && port.removeEventListener) port.removeEventListener("disconnect", this._onDisc);
     try { if (this.reader) await this.reader.cancel(); } catch (_) { /* ignore */ }
-    try { if (this.pipe) await this.pipe; } catch (_) { /* ignore */ }
+    await this.loop;                                       /* it has let go of the reader: the port can be closed */
     try { if (this.writer) this.writer.releaseLock(); } catch (_) { /* ignore */ }
     try { if (port) await port.close(); } catch (_) { /* ignore */ }
-    this.port = null;
   }
   async disconnect() { await this._cleanup(); }
   _lost(reason) {
@@ -1399,8 +1426,8 @@ class LogPanel {
 
 /* ---------- Connection controller (header buttons, banners, link) ---------- */
 class Conn {
-  constructor({ demoOpts, audioOpts, onLine, onState, errBanner }) {
-    this.demoOpts = demoOpts; this.audioOpts = audioOpts || demoOpts; this.onLineCb = onLine; this.onState = onState; this.errBanner = !!errBanner;
+  constructor({ demoOpts, audioOpts, serialOpts, onLine, onState, errBanner }) {
+    this.demoOpts = demoOpts; this.audioOpts = audioOpts || demoOpts; this.serialOpts = serialOpts; this.onLineCb = onLine; this.onState = onState; this.errBanner = !!errBanner;
     this.link = null; this.state = "off"; this.node = null; this.log = new LogPanel();
     this.mode = null; this.info = null; this.pendingMode = null; this.busy = false; this.errT = null;
     for (const b of document.querySelectorAll(".segbtn")) b.onclick = () => this.askMode(b.dataset.mode);
@@ -1465,6 +1492,7 @@ class Conn {
     if (m.kind === "INFO") {
       this.info = m.f; this.mode = AM.MODES[m.f.mode] ? m.f.mode : null;
       this.pendingMode = null; clearTimeout(this.modeT);
+      if (this.state === "on") this._err("");
       if (m.f.node !== undefined) this.setNode(+m.f.node); else this._renderMode();
     }
     if (m.kind === "ERR") {
@@ -1483,7 +1511,8 @@ class Conn {
   async connectReal() {
     this._err("");
     if (this.link) await this.disconnect();
-    const link = new SerialLink((l) => this._line(l), (r) => this._closed(r));
+    const link = new SerialLink((l) => this._line(l), (r) => this._closed(r), this.serialOpts), btn = $("btnConnect");
+    btn.disabled = true; btn.textContent = "Looking for the board…";
     try {
       await link.connect();
     } catch (e) {
@@ -1491,14 +1520,16 @@ class Conn {
       this._err("<b>Could not open the board.</b> Close the Arduino IDE Serial Monitor (or any other program using the port) and try again. " +
         "If the board is not in the list, install the USB driver (CP210x or CH340) and use a data USB cable. <span class=\"mono\">(" + esc(e && e.message ? e.message : e) + ")</span>");
       return;
-    }
+    } finally { btn.disabled = !this.hasSerial; btn.textContent = "Connect board"; }
     this.link = link; this.state = "on"; this._render();
-    this.log.add("connected to USB serial port at 115200 baud", "o");
-    this._askInfo();
+    this.log.add("connected to USB serial port at " + link.baud + " baud", "o");
+    if (this.node == null) this._askInfo();
   }
   async _askInfo() {
-    await sleep(300); this.send("info");
-    await sleep(1700); if (this.connected && this.node == null) this.send("info");
+    const link = this.link, silent = () => this.link === link && this.connected && this.node == null;
+    await sleep(300); if (silent()) this.send("info");
+    await sleep(1700); if (silent()) this.send("info");
+    await sleep(2500); if (silent() && this.state === "on") this._err("<b>The board does not answer.</b> Upload the DUBURI firmware to it (Arduino IDE), or press <b>Reset board</b> and wait two seconds.");
   }
   async setDemo(on) {
     this._err("");

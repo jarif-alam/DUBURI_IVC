@@ -52,11 +52,11 @@ const hexOf = (s) => Buffer.from(s, "utf8").toString("hex").toUpperCase();
 /* ---------- mock Web Serial port ---------- */
 const MOCK = () => {
   const enc = new TextEncoder(), dec = new TextDecoder();
-  const st = { written: [], signals: [], ctl: null, buf: "", opened: false, baud: 0 };
+  const st = { written: [], signals: [], ctl: null, buf: "", opened: false, baud: 0, bauds: [] };
   const port = {
     readable: null, writable: null,
     async open(o) {
-      st.opened = true; st.baud = o.baudRate;
+      st.opened = true; st.baud = o.baudRate; st.bauds.push(o.baudRate); st.written.length = 0;
       port.readable = new ReadableStream({ start(c) { st.ctl = c; }, cancel() { st.ctl = null; } });
       port.writable = new WritableStream({
         write(chunk) {
@@ -104,8 +104,9 @@ async function waitFor(fn, ms = 5000, step = 50) {
   }
 }
 async function connect(page) {
+  /* this board has the firmware DuburiModem, which speaks 115200 baud only (DuburiSender: sender_test.js) */
   await page.click("#btnConnect");
-  return waitFor(async () => (await written(page)).includes("info"), 3000);
+  return waitFor(async () => (await page.evaluate(() => window.__mock.st.baud)) === 115200 && (await written(page)).includes("info"), 6000);
 }
 
 /* tones from the real C core, if sim/libamcore.so is built */
@@ -166,7 +167,7 @@ function commonBlock(file, start, end) {
     const { page, ctx, errors } = await newPage(browser);
     await page.goto(SENDER);
     check(await connect(page), "sender: connect opens port and sends 'info'");
-    check((await page.evaluate(() => window.__mock.st.baud)) === 115200, "sender: 115200 baud");
+    check((await page.evaluate(() => window.__mock.st.bauds.join())) === "921600,115200", "sender: no answer at 921600 baud, so it tries 115200");
     await push(page, "DUBURI modem node 1 ready. Tones 3000..8750 Hz, packet 1.28 s",
       "INFO node=1 peer=2 fw=2.0 mode=water text_max=64 slot_ms=20 pkt_ms=1280 duty=0.50 burst_s=6.0");
     await waitFor(async () => (await txt(page, "#connPill")).includes("node 1"));

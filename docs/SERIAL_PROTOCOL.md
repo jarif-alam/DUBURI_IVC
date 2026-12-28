@@ -1,6 +1,6 @@
 # DUBURI modem: USB serial protocol (PC ⇄ ESP32)
 
-115200 baud, 8N1. Every line ends with `\n` (`\r` is ignored). The same firmware
+115200 baud (`DuburiModem`) or 921600 baud (`DuburiSender`, see the last section), 8N1. Every line ends with `\n` (`\r` is ignored). The same firmware
 runs on every board, so the sender page and the receiver page talk the same
 protocol. Lines the PC does not understand must be ignored (the firmware also
 prints human-readable text).
@@ -129,3 +129,29 @@ LAST, at a new FIRST, or after 8 s of silence.
    average below 6 dB the sound is not getting through: check the transmitter's coupling
    to the water, the microphone/hydrophone and the amplifier gain.
 4. Put **both** boards in the recommended mode.
+
+## DuburiSender (firmware 3.0: sender + music)
+
+`firmware/DuburiSender` speaks the same protocol, with these differences:
+
+* **921600 baud.** The sender page tries 921600 first, then 115200.
+* `INFO` ends with `rx=0 music=1`: it has no receiver, and it can play music.
+* It never waits for an ACK. `on`, `off`, `toggle`, `ping` and `send` go out twice and end with `SENT twice …`.
+* `scope` and `spectrum` answer `ERR this board only sends …`.
+* `!` stops at once, also in the middle of a packet. The next packet waits until a receiver that heard the
+  start has given up on it. While a message goes out, only `!`, `info` and `music` are obeyed.
+* `stats` answers `STATS node=1 audio_cpu=20% played=… dry=… bad=…` (`dry`: the music ran out, `bad`: blocks lost on the cable).
+
+### Music over the same cable
+
+| Direction | Bytes | Meaning |
+|---|---|---|
+| PC → board | `music` | Stop: throw away the waiting music. |
+| PC → board | `music on` | The same, and get ready: the output rises from 0 V to its rest level (0.5 s). |
+| board → PC | `MUSIC rate=32000 block=512 slots=32` | Answer to both: from now on the PC may send `slots` blocks. |
+| PC → board | `FF B2 seq`, 1024 bytes, `F1 F2` | One block: 512 samples, 16 bit little endian, mono, 32 kHz (16 ms). `seq` counts up. `F1 F2` = Fletcher-16 of `seq` and the samples. |
+| board → PC | single byte `FA` | One block was played: send one more. |
+| board → PC | single byte `FB` | One block was lost on the way: send one more. |
+
+`FF`, `FA` and `FB` never occur in UTF-8 text, so blocks and these bytes may come between (even inside) lines.
+A message goes first: the music fades out, waits, and goes on after it.

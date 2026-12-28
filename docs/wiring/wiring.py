@@ -1827,7 +1827,7 @@ def build_tx_music():
     return s
 
 
-# Music with nothing but the ESP32: the song comes over its USB cable (firmware/DuburiMusic, pc/music.html)
+# Text and music with nothing but the ESP32 (firmware/DuburiSender, pc/sender.html)
 TXE_WIRES = [("ESP32.D25", "XH.IN+", "orange", "sound from the ESP32"), ("ESP32.GND_R", "XH.IN−", "black", "ground")] \
             + [w for w in TXN_WIRES if w[0] in ("DC12.+", "DC12.−", "XH.OUT+", "XH.OUT−")]
 TXE_NETS = [{"ESP32.D25", "XH.IN+"}, {"ESP32.GND_R", "XH.IN−"}, {"XH.VCC+", "DC12.+"}, {"XH.VCC−", "DC12.−"}] + TXN_NETS[5:]
@@ -1835,7 +1835,7 @@ TXE_NETS = [{"ESP32.D25", "XH.IN+"}, {"ESP32.GND_R", "XH.IN−"}, {"XH.VCC+", "D
 
 def build_tx_esp_only():
     s = Svg(1800, 1120)
-    title(s, "DUBURI music through the USB cable: only the ESP32, no resistor, no capacitor",
+    title(s, "DUBURI sender and music player: only the ESP32, no resistor, no capacitor",
           "PC → USB cable → ESP32 D25 → XH-M542 amplifier → exciter. No breadboard either.")
     e = esp32(s, 70, 350, highlight=("D25", "GND"))
     xh = xh_m542(s, 640, 100, 390, 160, [736, 780], (130, 152), (200, 222))
@@ -1861,32 +1861,32 @@ def build_tx_esp_only():
     tag(s, 1560, 492, [("In air: stick it on a wooden box or table",), ("instead of the mug, for more bass", "#57606a")], w=280)
 
     s.rect("labels", 1408, 168, 344, 120, "#fff1f0", "#e5534b", 1.6, rx=8)
-    s.text("labels", 1424, 194, "12 V supply only, VOL knob low", 14, "#c62828", "start", "bold")
-    for k, t in enumerate(("VOL too high: ≈30 W, burns the exciter.", "Never 4S battery direct, 19 V or 24 V.",
+    s.text("labels", 1424, 194, "12 V supply only, start with VOL down", 14, "#c62828", "start", "bold")
+    for k, t in enumerate(("If it crackles, turn VOL back at once.", "Never 4S battery direct, 19 V or 24 V.",
                            "Put a 1 A fuse in the 12 V + wire.", "Check + / − before switching on.")):
         s.text("labels", 1424, 216 + 18 * k, t, 12, "#8a1c1c", "start", "normal" if k else "bold")
     note_box(s, 440, 424, 700, "All the wires", [
         ["ESP32  D25  (orange)", "→ XH-M542  IN +"], ["ESP32  GND  (black)", "→ XH-M542  IN −"],
         ["12 V 3 A adapter", "→ XH-M542  VCC + / VCC −"], ["XH-M542  OUT + / −", "two 18 AWG wires → exciter"],
-        ["ESP32 USB", "the same cable to the PC: power and song"]], size=13, lh=25, col2=220)
+        ["ESP32 USB", "the same cable to the PC: power, text and songs"]], size=13, lh=25, col2=220)
     s.rect("labels", 440, 604, 700, 80, "#fff1f0", "#e5534b", 1.6, rx=8)
     s.text("labels", 458, 634, "OUT terminals: never connect either to GND or to the ESP32.", 14, "#c62828", "start", "bold")
     s.text("labels", 458, 662, "12 V goes only to the amplifier. The ESP32 lives on USB.", 12.5, "#8a1c1c", "start", "bold")
-    note_box(s, 440, 704, 1318, "How to play", [
-        "1. Upload  firmware/DuburiMusic  to the ESP32 (Arduino IDE, board: ESP32 Dev Module). Close the Serial Monitor afterwards.",
-        "2. Open  pc/music.html  in Chrome or Edge on the PC → Connect board → choose the ESP32's port.",
-        "3. VOL knob fully down, then switch the 12 V on. Choose a song and press Play. The blue LED on the ESP32 lights up.",
+    note_box(s, 440, 704, 1318, "How to use it", [
+        "1. Upload  firmware/DuburiSender  to the ESP32 (Arduino IDE, board: ESP32 Dev Module). Close the Serial Monitor afterwards.",
+        "2. Open  pc/sender.html  in Chrome or Edge on the PC → Connect board → choose the ESP32's port.",
+        "3. VOL knob fully down, then switch the 12 V on. Type a message and press Send, or play YouTube / a song. The blue LED lights up.",
         "4. Loudness: only with the VOL knob. Raise it slowly. Exciter too hot to hold after a minute = turn it down or stop.",
-        "5. To send text again: upload  firmware/DuburiModem  once more.",
+        "5. The receiving board keeps  firmware/DuburiModem.  Both must be in the same mode (AIR, WATER or LOW).",
     ], size=13, lh=26)
     note_box(s, 440, 904, 1318, "Why it works without the small parts", [
-        "The firmware does their job: it keeps the signal on D25 small (0.15 V instead of 1.65 V), keeps noise out",
-        "and starts softly. The old modem firmware does not do this, so keep R1, C1 and C2 for sending text.",
+        "The firmware does their job: it keeps the signal on D25 small (0.15 V instead of 1.65 V) and smooth, starts softly,",
+        "and goes to 0 V when nothing plays. DuburiModem does none of this, so never use it as the sender on this circuit.",
     ], size=13, lh=26)
-    port = laptop(s, 40, 890, "file:///.../pc/music.html", [("DUBURI Music", 13, "#1f2328", "bold"), ("Board ready", 10, "#1a7f37", "normal"),
-                  ("♪ your song.mp3", 10, "#0b6bcb", "normal"), ("[ Pause ]  1:12 / 3:45", 10, "#24292f", "normal")], w=290)
+    port = laptop(s, 40, 890, "file:///.../pc/sender.html", [("DUBURI Sender", 13, "#1f2328", "bold"), ("Connected · node 1", 10, "#1a7f37", "normal"),
+                  ("Message:  Hello   [ Send ]", 10, "#24292f", "normal"), ("♪ YouTube tab   [ Stop ]", 10, "#0b6bcb", "normal")], w=290)
     usb_cable(s, [e["USB"], (e["USB"][0], 862), (port[0] + 26, 862), (port[0] + 26, port[1]), (port[0], port[1])])
-    s.text("labels", 196, 880, "USB cable: power + song", 10.5, "#57606a", "middle", "bold")
+    s.text("labels", 196, 880, "USB cable: power, text, song", 10.5, "#57606a", "middle", "bold")
     return s
 
 

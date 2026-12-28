@@ -19,10 +19,11 @@ ESP32 D25 → R1 4.7 kΩ + C1 3.3 nF (filter) → C2 1 µF (DC আটকায�
 
 ![Sender, underwater](tx_water_wiring.png)
 
-### গান বাজাতে, শুধু ESP32 (resistor, capacitor, breadboard কিছুই না)
-PC-র গান → USB cable → ESP32 D25 → XH-M542 → exciter। Firmware [`DuburiMusic`](../../firmware/DuburiMusic/DuburiMusic.ino), page [`music.html`](../../pc/music.html)।
+### লেখা পাঠানো আর গান, শুধু ESP32 (resistor, capacitor, breadboard কিছুই না)
+PC → USB cable → ESP32 D25 → XH-M542 → exciter। Firmware [`DuburiSender`](../../firmware/DuburiSender/DuburiSender.ino), page [`sender.html`](../../pc/sender.html)।
+এই circuit-এ sender হিসেবে `DuburiModem` চালাবে না: ওটার signal 11 গুণ বড়, exciter পুড়তে পারে।
 
-![Music, ESP32 only](tx_esp_only_wiring.png)
+![Sender and music, ESP32 only](tx_esp_only_wiring.png)
 
 ### গান বাজাতে, phone থেকে (ESP32 ছাড়া)
 Phone-এর 3.5 mm plug → দুটো 4.7 kΩ (left আর right মেলায়) → C2 1 µF → XH-M542 → exciter। Sender-এর board-এ শুধু একটা resistor যোগ হয়।

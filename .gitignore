@@ -2,7 +2,8 @@ __pycache__/
 *.so
 tests/test_core
 tests/test_text
-tests/test_music
+tests/test_sender
+tests/sender_on_pc
 sim/results_log.txt
 docs/_build_guide.html
 pc/test/vectors/
