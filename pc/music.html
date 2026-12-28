@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUBURI Music</title>
+<style>
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --soft: #eef1f6; --ink: #152033; --muted: #5b6a80; --line: #dde3eb;
+  --accent: #0a7c76; --accent-ink: #ffffff; --accent-soft: #dff1ef; --good: #1d8a4a; --good-soft: #def3e6;
+  --warn: #a86a0c; --warn-soft: #fbefd6; --bad: #c0362c; --bad-soft: #fbe1de; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e131a; --panel: #151c26; --soft: #1b2430; --ink: #e5ecf5; --muted: #9aa8bb; --line: #263243;
+    --accent: #2bb5ab; --accent-ink: #062321; --accent-soft: #123532; --good: #45c27a; --good-soft: #13301f;
+    --warn: #e3a23b; --warn-soft: #362710; --bad: #f0675b; --bad-soft: #3a1714; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0; }
+.sub { color: var(--muted); font-size: 14px; margin: 2px 0 18px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+button { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--soft); color: var(--ink); cursor: pointer; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, li button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#status { padding: 8px 12px; border-radius: 9px; background: var(--soft); font-size: 14px; margin-top: 12px; overflow-wrap: anywhere; }
+#status.good { background: var(--good-soft); color: var(--good); }
+#status.warn { background: var(--warn-soft); color: var(--warn); }
+#status.bad { background: var(--bad-soft); color: var(--bad); }
+ul { list-style: none; margin: 12px 0 0; padding: 0; }
+li button { width: 100%; text-align: left; font-weight: 500; background: none; border: 0; border-top: 1px solid var(--line);
+  border-radius: 0; padding: 9px 6px; overflow-wrap: anywhere; }
+li.on button { color: var(--accent); font-weight: 700; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.time { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+label { font-weight: 600; font-size: 14px; }
+ol { margin: 0; padding-left: 22px; } ol li { margin: 4px 0; }
+.drop { outline: 3px dashed var(--accent); outline-offset: -6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DUBURI Music</h1>
+  <p class="sub">Song on this PC → USB cable → ESP32 → amplifier → exciter</p>
+
+  <section>
+    <h2>1. Board</h2>
+    <div class="row">
+      <button class="main" id="connect">Connect board</button>
+      <button id="disconnect" hidden>Disconnect</button>
+    </div>
+    <div id="status" role="status">Not connected.</div>
+  </section>
+
+  <section id="songs">
+    <h2>2. Songs</h2>
+    <div class="row">
+      <button id="pick">Choose songs</button><span class="sub" style="margin:0">MP3, WAV, M4A… or drop them here</span>
+      <input type="file" id="file" accept="audio/*" multiple hidden>
+    </div>
+    <ul id="list"></ul>
+  </section>
+
+  <section>
+    <h2>3. Play</h2>
+    <div class="row"><button class="main" id="play" disabled>Play</button><button id="next" disabled>Next</button></div>
+    <div style="margin-top:14px"><input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="Position in the song"></div>
+    <div class="time"><span id="now">0:00</span><span id="total">0:00</span></div>
+    <div style="margin-top:12px"><label for="vol">Volume <span id="volv">40</span> %</label>
+      <input type="range" id="vol" min="0" max="100" value="40"></div>
+  </section>
+
+  <section>
+    <h2>Before you switch on the 12 V</h2>
+    <ol>
+      <li>Turn the VOL knob on the amplifier fully down. Raise it slowly while a song plays.</li>
+      <li>Crackling means too loud: turn it back at once.</li>
+      <li>Touch the exciter after a minute. If it is too hot to hold, stop.</li>
+    </ol>
+  </section>
+</main>
+<script>
+"use strict";
+const RATE = 32000, BLOCK = 512, $ = (id) => document.getElementById(id);
+
+/* ---------- song -> 32 kHz mono, no deep bass (it only heats the exciter), even loudness ---------- */
+async function prepare(data) {
+  const src = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(data);
+  const ctx = new OfflineAudioContext(1, src.length, RATE), s = ctx.createBufferSource(), c = ctx.createDynamicsCompressor();
+  const mono = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = "explicit";
+  const hp = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 180; return f; });
+  c.threshold.value = -20; c.ratio.value = 4; c.attack.value = 0.005; c.release.value = 0.2;
+  s.buffer = src; s.connect(mono).connect(hp[0]).connect(hp[1]).connect(c).connect(ctx.destination); s.start();
+  const x = (await ctx.startRendering()).getChannelData(0);
+  let top = 1e-6; for (const v of x) { const a = Math.abs(v); if (a > top) top = a; }
+  for (let i = 0; i < x.length; i++) x[i] *= 0.98 / top;
+  return x;
+}
+
+/* ---------- frames, see firmware/DuburiMusic/music_core.h ---------- */
+function frame(type, seq, samples) {
+  const n = samples ? 2 * BLOCK : 0, f = new Uint8Array(6 + n), v = new DataView(f.buffer);
+  f[0] = 0xD5; f[1] = 0xB2; f[2] = type.charCodeAt(0); f[3] = seq & 255;
+  if (samples) for (let i = 0; i < BLOCK; i++) v.setInt16(4 + 2 * i, samples[i], true);
+  let a = 0, b = 0; for (let i = 2; i < 4 + n; i++) { a = (a + f[i]) % 255; b = (b + a) % 255; }
+  f[4 + n] = a; f[5 + n] = b; return f;
+}
+
+/* ---------- the board ---------- */
+const board = {
+  port: null, ready: false, credits: 0, slots: 0, seq: 0, text: "", last: 0, wq: Promise.resolve(),
+  send(f) { const w = this.writer; this.wq = this.wq.then(() => w.write(f)).catch(() => { if (w === this.writer) lost(); }); },
+  /* Empty the ESP32's buffer. It answers with the hello line, then sending may start again. */
+  hello() { this.ready = false; this.credits = 0; this.last = performance.now(); this.send(frame("S", this.seq++)); },
+  feed(bytes) {
+    this.last = performance.now();
+    for (const c of bytes) {
+      if (c === 43 || c === 33) { if (this.ready) { this.credits = Math.min(this.credits + 1, this.slots); } }
+      else if (c === 10) {
+        const m = /DUBURI-MUSIC v=1 rate=(\d+) block=(\d+) slots=(\d+)/.exec(this.text); this.text = "";
+        if (m && +m[1] === RATE && +m[2] === BLOCK) { this.slots = this.credits = +m[3]; const first = !this.ok; this.ready = this.ok = true; if (first) say("Board ready. Choose a song.", "good"); buttons(); }
+      } else if (this.text.length < 200) this.text += String.fromCharCode(c);
+      else this.text = "";
+    }
+    pump();
+  },
+};
+function say(t, cls) { $("status").textContent = t; $("status").className = cls || ""; }
+
+async function connect() {
+  if (!("serial" in navigator)) { say("Open this page in Chrome or Edge on a computer. Other browsers cannot use the USB cable.", "bad"); return; }
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch (_) { return; }                /* the person closed the list */
+  try { await port.open({ baudRate: 921600, bufferSize: 65536 }); }
+  catch (_) { say("The port is busy. Close the Arduino Serial Monitor and the other DUBURI pages, then try again.", "bad"); return; }
+  Object.assign(board, { port, writer: port.writable.getWriter(), ok: false, text: "", wq: Promise.resolve(), closing: false });
+  $("connect").hidden = true; $("disconnect").hidden = false; say("Looking for the music firmware…");
+  if (port.addEventListener) port.addEventListener("disconnect", () => { if (board.port === port) lost(); });
+  readLoop(port);
+  for (let i = 0; i < 12 && board.port === port && !board.ok; i++) { board.hello(); await new Promise((r) => setTimeout(r, 400)); }
+  if (board.port === port && !board.ok) say("No answer. Upload firmware/DuburiMusic to this ESP32 first, then connect again.", "bad");
+}
+async function readLoop(port) {
+  while (board.port === port && port.readable) {
+    const r = board.reader = port.readable.getReader();
+    try { for (;;) { const { value, done } = await r.read(); if (done) return; board.feed(value); } }
+    catch (_) { /* a glitch on the line: open a new reader; an unplugged board leaves readable null */ }
+    finally { try { r.releaseLock(); } catch (_) { /* gone */ } }
+  }
+  if (board.port === port) lost();
+}
+async function close(unplugged) {
+  const { port, reader, writer } = board; if (!port || board.closing) return;
+  board.closing = true; player.playing = false;
+  if (!unplugged) { board.hello(); await board.wq; }                                        /* silence at once */
+  Object.assign(board, { port: null, writer: null, ready: false, ok: false });
+  $("connect").hidden = false; $("disconnect").hidden = true; buttons();
+  try { await reader.cancel(); } catch (_) { /* already closed */ }
+  try { writer.releaseLock(); await port.close(); } catch (_) { /* unplugged */ }
+}
+function lost() { if (board.closing) return; close(true); say("The board was unplugged. Plug it in and connect again.", "bad"); }
+
+/* ---------- playing ---------- */
+const player = { songs: [], at: -1, x: null, pos: 0, playing: false, busy: false };
+const played = () => Math.max(0, player.pos - (board.ready ? board.slots - board.credits : 0) * BLOCK);
+function pump() {
+  const p = player; if (!p.playing || !board.ready || !p.x) return;
+  const g = 32767 * ($("vol").value / 100) ** 2, s = new Int16Array(BLOCK);
+  while (board.credits > 0 && p.pos < p.x.length) {
+    for (let i = 0; i < BLOCK; i++) s[i] = Math.round((p.x[p.pos + i] || 0) * g);
+    p.pos += BLOCK; board.credits--; board.send(frame("A", board.seq++, s));
+  }
+  if (p.pos >= p.x.length && board.credits === board.slots) p.at + 1 < p.songs.length ? load(p.at + 1, true) : stop();
+}
+function stop() { player.playing = false; player.pos = 0; buttons(); }
+function jump(to) { player.pos = Math.max(0, Math.floor(to / BLOCK) * BLOCK); if (board.ok) board.hello(); }
+async function load(i, play) {
+  const p = player; if (p.busy) return;
+  p.busy = true; p.playing = false; p.at = i; p.x = null; buttons(); say("Preparing " + p.songs[i].name + "…");
+  try { p.x = await prepare(await p.songs[i].arrayBuffer()); p.pos = 0; say(p.songs[i].name, "good"); }
+  catch (_) { say("This browser cannot read " + p.songs[i].name + ". Try an MP3 or WAV file.", "bad"); }
+  p.busy = false; if (p.x && board.ok) { jump(0); p.playing = !!play; } buttons();
+}
+function add(files) {
+  const from = player.songs.length; player.songs.push(...[...files].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name)));
+  if (player.songs.length > from && player.at < 0) load(from, false); else buttons();
+}
+function buttons() {
+  const p = player; $("play").disabled = !p.x || !board.ok; $("play").textContent = p.playing ? "Pause" : "Play";
+  $("next").disabled = p.busy || !board.ok || p.at + 1 >= p.songs.length; $("seek").disabled = !p.x;
+  $("list").replaceChildren(...p.songs.map((f, i) => {
+    const li = document.createElement("li"), b = document.createElement("button"); b.textContent = (i === p.at ? "♪ " : "") + f.name; b.onclick = () => load(i, true);
+    li.className = i === p.at ? "on" : ""; li.append(b); return li;
+  }));
+}
+const mmss = (n) => { const s = Math.floor(n / RATE); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+setInterval(() => {
+  const p = player; if (p.x) { $("now").textContent = mmss(played()); $("total").textContent = mmss(p.x.length); if (document.activeElement !== $("seek") || !dragging) $("seek").value = 1000 * played() / p.x.length; }
+  if (p.playing && performance.now() - board.last > 1500) { p.pos = played(); board.hello(); }      /* blocks lost on the way: start afresh */
+}, 250);
+let dragging = false;
+$("connect").onclick = connect; $("disconnect").onclick = async () => { await close(); say("Not connected."); };
+$("pick").onclick = () => $("file").click(); $("file").onchange = () => { add($("file").files); $("file").value = ""; };
+$("play").onclick = () => { const p = player; if (p.playing) { const at = played(); p.playing = false; jump(at); } else { p.playing = true; pump(); } buttons(); };
+$("next").onclick = () => load(player.at + 1, true);
+$("seek").oninput = () => { dragging = true; }; $("seek").onchange = () => { dragging = false; jump($("seek").value / 1000 * player.x.length); };
+$("vol").oninput = () => { $("volv").textContent = $("vol").value; };
+for (const e of ["dragover", "dragleave", "drop"]) addEventListener(e, (ev) => { ev.preventDefault(); $("songs").classList.toggle("drop", e === "dragover"); if (e === "drop") add(ev.dataTransfer.files); });
+</script>
+</body>
+</html>

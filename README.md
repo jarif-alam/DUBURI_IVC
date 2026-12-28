@@ -57,6 +57,8 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | ছবি | কী | কোথায় |
 |---|---|---|
 | [`tx_water_notrim_wiring.png`](docs/wiring/tx_water_notrim_wiring.png) | **Sender, পানির নিচে, trimmer ছাড়া** (XH-M542 12 V + exciter tube) | পানি |
+| [`tx_esp_only_wiring.png`](docs/wiring/tx_esp_only_wiring.png) | গান বাজানো: PC → USB → ESP32 → amp, বাড়তি কোনো part ছাড়া | পানি / বাতাস |
+| [`tx_music_wiring.png`](docs/wiring/tx_music_wiring.png) | গান বাজানো: phone-এর 3.5 mm plug থেকে | পানি / বাতাস |
 | [`tx_water_wiring.png`](docs/wiring/tx_water_wiring.png) | Sender, পানির নিচে, RV1 trimmer সহ | পানি |
 | [`tx_wiring.png`](docs/wiring/tx_wiring.png) | Sender, বাতাসে (PAM8403 5 V + speaker) | বাতাস |
 | [`rx_vbsp06_lm386_wiring.png`](docs/wiring/rx_vbsp06_lm386_wiring.png) | **Receiver: VB-SP06 mic + 22 nF + LM386** (12 V buck) | পানি / বাতাস |
@@ -94,6 +96,11 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | **D25** | সুর বের হয় (sender) → RC filter → amplifier |
 | **D34** | শব্দ ঢোকে (receiver), ADC |
 | **GND** | সবার সাথে common ground |
+
+### গান বাজানোর firmware
+
+[`firmware/DuburiMusic/`](firmware/DuburiMusic/) ESP32-কে USB speaker বানায়। একইভাবে upload করো, তারপর Chrome বা Edge-এ [`pc/music.html`](pc/music.html) খুলে গান বাছো।
+D25-এর signal ইচ্ছা করে ছোট (0.25 V) রাখা, যাতে exciter না পোড়ে। লেখা পাঠাতে হলে আবার `DuburiModem` upload করতে হবে।
 
 ---
 

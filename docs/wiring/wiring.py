@@ -10,6 +10,7 @@ Writes (next to this file):
     system_overview.svg / .png  the whole link
     tx_water_wiring.svg / .png  transmitter, underwater (WATER mode): XH-M542 + exciter tube
     tx_music_wiring.svg / .png  the same amplifier playing music from a phone, no ESP32
+    tx_esp_only_wiring.svg / .png  music from the PC over USB, only the ESP32 and the amplifier
     earphone_cut.svg / .png  which half of a cut earphone cable to keep, and what each wire is
     tx_water_notrim_wiring.svg / .png  same, without the RV1 trimmer (XH-M542 VOL knob = volume)
     rx_water_wiring.svg / .png  receiver, underwater (WATER mode): piezo hydrophone + LM358
@@ -1826,6 +1827,69 @@ def build_tx_music():
     return s
 
 
+# Music with nothing but the ESP32: the song comes over its USB cable (firmware/DuburiMusic, pc/music.html)
+TXE_WIRES = [("ESP32.D25", "XH.IN+", "orange", "sound from the ESP32"), ("ESP32.GND_R", "XH.IN−", "black", "ground")] \
+            + [w for w in TXN_WIRES if w[0] in ("DC12.+", "DC12.−", "XH.OUT+", "XH.OUT−")]
+TXE_NETS = [{"ESP32.D25", "XH.IN+"}, {"ESP32.GND_R", "XH.IN−"}, {"XH.VCC+", "DC12.+"}, {"XH.VCC−", "DC12.−"}] + TXN_NETS[5:]
+
+
+def build_tx_esp_only():
+    s = Svg(1800, 1120)
+    title(s, "DUBURI music through the USB cable: only the ESP32, no resistor, no capacitor",
+          "PC → USB cable → ESP32 D25 → XH-M542 amplifier → exciter. No breadboard either.")
+    e = esp32(s, 70, 350, highlight=("D25", "GND"))
+    xh = xh_m542(s, 640, 100, 390, 160, [736, 780], (130, 152), (200, 222))
+    dc = dc_terminal(s, 1120, 200, 217)
+    wall_adapter(s, 1280, 162, dc["jack"], label="12 V 3 A")
+    mug = petg_mug(s, 1272, 430)
+    water_lines(s, 1172, 1262, 340, 520)
+    ip, im = xh["IN+"], xh["IN−"]
+    draw_wire(s, orth(e["D25"], [("h", 46), ("v", 326), ("h", ip[0])], ip), "orange")
+    draw_wire(s, orth(e["GND_R"], [("h", 392), ("v", 366), ("h", im[0])], im), "black")
+    vp, vm = xh["VCC+"], xh["VCC−"]
+    draw_wire(s, [vp, dc["+"]], "red", plug_start=False, plug_end=False)
+    draw_wire(s, [vm, dc["−"]], "black", plug_start=False, plug_end=False)
+    for p, q, x, col in ((xh["OUT+"], mug["plus"], 1784, "red"), (xh["OUT−"], mug["minus"], 1770, "black")):
+        draw_wire(s, orth(p, [("h", x), ("v", q[1])], q), col, plug_start=False, plug_end=False, width=5)
+    s.text("labels", 560, 316, "D25 → IN +", 13, "#a86400", "middle", "bold")
+    s.text("labels", 600, 388, "GND → IN −", 13, "#1f2328", "middle", "bold")
+    s.text("labels", 1222, 286, "DC jack → screw terminal", 10, "#57606a", "middle")
+    s.text("labels", 1240, 116, "two 18 AWG wires:  OUT → exciter", 10.5, "#57606a", "start", "bold")
+    s.text("labels", 1212, 333, "water or air", 11, "#1f6fb2", "middle", "bold")
+    s.text("labels", 1475, 324, "Printed PETG mug, side cut-away view", 11.5, "#1f2328", "middle", "bold")
+    tag(s, 1560, 372, [("exciter 4 Ω 25 W, glued inside the face",)], mug["exciter"], w=264)
+    tag(s, 1560, 492, [("In air: stick it on a wooden box or table",), ("instead of the mug, for more bass", "#57606a")], w=280)
+
+    s.rect("labels", 1408, 168, 344, 120, "#fff1f0", "#e5534b", 1.6, rx=8)
+    s.text("labels", 1424, 194, "12 V supply only, VOL knob low", 14, "#c62828", "start", "bold")
+    for k, t in enumerate(("VOL too high: ≈30 W, burns the exciter.", "Never 4S battery direct, 19 V or 24 V.",
+                           "Put a 1 A fuse in the 12 V + wire.", "Check + / − before switching on.")):
+        s.text("labels", 1424, 216 + 18 * k, t, 12, "#8a1c1c", "start", "normal" if k else "bold")
+    note_box(s, 440, 424, 700, "All the wires", [
+        ["ESP32  D25  (orange)", "→ XH-M542  IN +"], ["ESP32  GND  (black)", "→ XH-M542  IN −"],
+        ["12 V 3 A adapter", "→ XH-M542  VCC + / VCC −"], ["XH-M542  OUT + / −", "two 18 AWG wires → exciter"],
+        ["ESP32 USB", "the same cable to the PC: power and song"]], size=13, lh=25, col2=220)
+    s.rect("labels", 440, 604, 700, 80, "#fff1f0", "#e5534b", 1.6, rx=8)
+    s.text("labels", 458, 634, "OUT terminals: never connect either to GND or to the ESP32.", 14, "#c62828", "start", "bold")
+    s.text("labels", 458, 662, "12 V goes only to the amplifier. The ESP32 lives on USB.", 12.5, "#8a1c1c", "start", "bold")
+    note_box(s, 440, 704, 1318, "How to play", [
+        "1. Upload  firmware/DuburiMusic  to the ESP32 (Arduino IDE, board: ESP32 Dev Module). Close the Serial Monitor afterwards.",
+        "2. Open  pc/music.html  in Chrome or Edge on the PC → Connect board → choose the ESP32's port.",
+        "3. VOL knob fully down, then switch the 12 V on. Choose a song and press Play. The blue LED on the ESP32 lights up.",
+        "4. Raise VOL slowly. Crackling sound = too loud, turn it back. Touch the exciter after a minute: too hot to hold = stop.",
+        "5. To send text again: upload  firmware/DuburiModem  once more.",
+    ], size=13, lh=26)
+    note_box(s, 440, 904, 1318, "Why it works without the small parts", [
+        "The firmware does their job: it keeps the signal on D25 small (0.25 V instead of 1.65 V), takes the deep bass out",
+        "and starts softly. The old modem firmware does not do this, so keep R1, C1 and C2 for sending text.",
+    ], size=13, lh=26)
+    port = laptop(s, 40, 890, "file:///.../pc/music.html", [("DUBURI Music", 13, "#1f2328", "bold"), ("Board ready", 10, "#1a7f37", "normal"),
+                  ("♪ your song.mp3", 10, "#0b6bcb", "normal"), ("[ Pause ]  1:12 / 3:45", 10, "#24292f", "normal")], w=290)
+    usb_cable(s, [e["USB"], (e["USB"][0], 862), (port[0] + 26, 862), (port[0] + 26, port[1]), (port[0], port[1])])
+    s.text("labels", 196, 880, "USB cable: power + song", 10.5, "#57606a", "middle", "bold")
+    return s
+
+
 def build_earphone_cut():
     """Which half of a cut earphone cable to keep, and what each wire inside is."""
     s = Svg(1800, 1190)
@@ -3012,6 +3076,7 @@ def main():
     check(TXW_PARTS, TXW_WIRES, TXW_OFF, TXW_NETS, "transmitter WATER", multi=TXW_MULTI)
     check(TXN_PARTS, TXN_WIRES, TXW_OFF, TXN_NETS, "transmitter WATER, no trimmer", multi=TXW_MULTI)
     check(TXP_PARTS, TXP_WIRES, TXP_OFF, TXP_NETS, "music from a phone", multi=TXW_MULTI)
+    check([], TXE_WIRES, TXW_OFF, TXE_NETS, "music, ESP32 only")
     check_rail_830()
     check(RXW_PARTS, RXW_WIRES, RXW_OFF, RXW_NETS, "receiver WATER", board=board_830())
     check(RXM_PARTS, RXM_WIRES, RXM_OFF, RXM_NETS, "receiver WATER (MAX9814)")
@@ -3023,7 +3088,7 @@ def main():
                           ("system_overview", build_overview),
                           ("tx_water_wiring", build_tx_water),
                           ("tx_water_notrim_wiring", lambda: build_tx_water(notrim=True)),
-                          ("tx_music_wiring", build_tx_music), ("earphone_cut", build_earphone_cut),
+                          ("tx_music_wiring", build_tx_music), ("tx_esp_only_wiring", build_tx_esp_only), ("earphone_cut", build_earphone_cut),
                           ("rx_water_wiring", build_rx_water),
                           ("rx_water_max9814_wiring", build_rx_water_max9814),
                           ("rx_vbsp06_wiring", build_rx_vbsp06),
