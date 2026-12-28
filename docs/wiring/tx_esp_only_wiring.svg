@@ -335,7 +335,7 @@
 <text x="454.0" y="861.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >5. The receiving board keeps  firmware/DuburiModem.  Both must be in the same mode (AIR, WATER or LOW).</text>
 <rect x="440.0" y="904.0" width="1318.0" height="92.0" rx="8.0" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2" />
 <text x="454.0" y="927.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#1f2328" text-anchor="start" font-weight="bold" >Why it works without the small parts</text>
-<text x="454.0" y="957.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >The firmware does their job: it keeps the signal on D25 small (0.15 V instead of 1.65 V) and smooth, starts softly,</text>
+<text x="454.0" y="957.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >The firmware does their job: it keeps the signal on D25 small (0.30 V instead of 1.65 V) and smooth, starts softly,</text>
 <text x="454.0" y="983.5" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="13" fill="#24292f" text-anchor="start" font-weight="normal" >and goes to 0 V when nothing plays. DuburiModem does none of this, so never use it as the sender on this circuit.</text>
 <text x="196.0" y="880.0" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#57606a" text-anchor="middle" font-weight="bold" >USB cable: power, text, song</text>
 </svg>

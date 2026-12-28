@@ -4,7 +4,7 @@
  *   make -C tests && node pc/test/sender_test.js          SHOTS=/dir saves screenshots
  */
 const { chromium } = require("playwright"), path = require("path"), { board, parts } = require("./board.js");
-const PAGE = "file://" + path.resolve(__dirname, "..", "sender.html"), SHOTS = process.env.SHOTS, FULL = 11.6;
+const PAGE = "file://" + path.resolve(__dirname, "..", "sender.html"), SHOTS = process.env.SHOTS, FULL = 23.2;
 let failed = 0; const check = (c, n, x) => { console.log((c ? "PASS " : "FAIL ") + n + (x === undefined ? "" : "  (" + x + ")")); failed += !c; };
 const until = (pg, f, a, ms = 30000) => pg.waitForFunction(f, a, { timeout: ms, polling: 20 });
 const has = (pg, sel, re, ms) => until(pg, ([q, r]) => new RegExp(r).test(document.querySelector(q).textContent), [sel, re.source], ms);
@@ -47,7 +47,7 @@ async function songs(br) {
   let y = b.hear(), on = loud(y).map((v) => v > 1), at = on.indexOf(true), sec = on.filter(Boolean).length / 100, mid = (at + 100) * 480;
   const v = amp(y, 1000, mid, mid + 19200), low = amp(y, 30, mid, mid + 19200), z = treble(y), step = y.slice(1).reduce((m, x, i) => Math.max(m, Math.abs(x - y[i])), 0);
   check(Math.abs(sec - 3) < 0.05, "both songs were played completely", sec.toFixed(2) + " of 3 s");
-  check(v / FULL > 0.85 && v / FULL < 1 && low < v / 100, "right pitch, full signal, bass taken out", `${(v / FULL * 100).toFixed(0)} % of 0.15 V, 30 Hz ${db(low / v).toFixed(0)} dB`);
+  check(v / FULL > 0.85 && v / FULL < 1 && low < v / 100, "right pitch, full signal, bass taken out", `${(v / FULL * 100).toFixed(0)} % of 0.30 V, 30 Hz ${db(low / v).toFixed(0)} dB`);
   check(step / v < 0.145, "smooth, no clicks from start to end", `biggest step ${(step / v).toFixed(3)}, a clean 1 kHz has 0.131`);
   check(y.slice(-4800).every((q) => q === 0), "a second after the last song D25 is back at exactly 0 V");
   const hiss = rms(z, mid, mid + 19200); check(db(hiss / (v / Math.SQRT2)) < -45, "hardly any hiss while it plays (this measures up to 24 kHz)", db(hiss / (v / Math.SQRT2)).toFixed(0) + " dB");
@@ -78,7 +78,7 @@ async function both(br) {
   let k = 0, low = 0; for (; 2400 * k + 2400 < y.length; k++) if (amp(y, 440, 2400 * k, 2400 * k + 2400) > 6) low++;
   check(Math.abs(low * 0.05 - 5) < 0.11, "nothing of the song is missing", (low * 0.05).toFixed(2) + " of 5 s");
   /* 10 ms steps: near the song, and inside the message (changing from tone to tone always spreads a little) */
-  const t = loud(treble(y)).map((v) => db(v / FULL)), near = loud(y).map((l, i) => Math.sqrt(Math.max(0, l * l - amp(y, 440, 480 * i, 480 * i + 480) ** 2 / 2)) < 1);
+  const t = loud(treble(y)).map((v) => db(v / FULL)), near = loud(y).map((l, i) => Math.sqrt(Math.max(0, l * l - amp(y, 440, 480 * i, 480 * i + 480) ** 2 / 2)) < 2);
   const edge = Math.max(...t.filter((_, i) => near[i])), inside = Math.max(...t.filter((_, i) => !near[i]));
   check(edge < -50 && inside < -40, "no click where the song stops, where the tones begin and where the song goes on", `${edge.toFixed(0)} dB, tones ${inside.toFixed(0)} dB; a jump of a fifth of full swing would give -50`);
 

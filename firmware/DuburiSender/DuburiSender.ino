@@ -9,7 +9,7 @@
  *                                ESP32 GND --> XH-M542 IN-
  *
  * No resistors, no capacitors, no breadboard. Picture: docs/wiring/tx_esp_only_wiring.png
- * Loudness is set with the VOL knob on the amplifier, which may stand anywhere.
+ * Loudness is set with the VOL knob on the amplifier: start at zero, stay below where it crackles.
  *
  * Board: "ESP32 Dev Module" (Arduino-ESP32 core 3.x). It must be a classic ESP32: S2 has its DAC
  * on other pins, S3 / C3 have none. No extra libraries.
@@ -39,12 +39,10 @@
 #define DEFAULT_MODE  1        /* 0 water, 1 air, 2 low; the page's choice is remembered   */
 #define TEXT_GAP_MS   400      /* pause between packets: lets the echo die down            */
 
-/* Loudest swing on D25, in volts either side of the rest level. Chosen so that the VOL knob may
- * stand anywhere, maximum included: the TPA3116D2 amplifies at most 63 times (36 dB), which
- * gives 9.5 V, still below the point where a 12 V amplifier clips (about 11 V). Clipping is
- * what crackles and what burns the exciter, so do not raise this. If it crackles before the knob
- * reaches maximum, the board has an extra preamplifier: halve this number and upload again. */
-#define MAX_PEAK_V    0.15f
+/* Loudest swing on D25, in volts either side of the rest level. Start with the VOL knob fully down and
+ * raise it slowly. Where it begins to crackle the amplifier is at its limit: stay below that point,
+ * crackling is what burns the exciter. Do not go above 0.40: then the sound no longer fits above 0 V. */
+#define MAX_PEAK_V    0.30f
 
 #define PIN_DAC       25       /* D25. The DAC cannot move to another pin (only to D26)    */
 #define PIN_LED       2        /* blue LED: on while something plays                       */

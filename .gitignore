@@ -7,3 +7,5 @@ tests/sender_on_pc
 sim/results_log.txt
 docs/_build_guide.html
 pc/test/vectors/
+sim/gazebo/out/
+sim/gazebo/pool.sdf

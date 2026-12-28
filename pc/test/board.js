@@ -42,7 +42,7 @@ async function board(env = {}) {
     else { r.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "no-store" }); r.flushHeaders(); if (q.url === "/rx") { rx = r; r.on("close", () => { if (rx === r) rx = null; }); } }
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-  /* what an ear or a microphone gets from D25: 48 000 numbers per second, 0 = silence, 11.6 = the loudest swing */
+  /* what an ear or a microphone gets from D25: 48 000 numbers per second, 40 = rest level, 23.2 = the loudest swing */
   const hear = () => {
     const d = fs.readFileSync(dac), n = Math.floor((d.length - 48) / 16), y = new Float32Array(n), w = Array.from({ length: 48 }, (_, k) => (0.5 - 0.5 * Math.cos(2 * Math.PI * (k + 0.5) / 48)) / 24);
     for (let i = 0; i < n; i++) { let v = 0; for (let k = 0; k < 48; k++) v += d[16 * i + k] * w[k]; y[i] = v; }

@@ -21,7 +21,7 @@ ESP32 D25 → R1 4.7 kΩ + C1 3.3 nF (filter) → C2 1 µF (DC আটকায�
 
 ### লেখা পাঠানো আর গান, শুধু ESP32 (resistor, capacitor, breadboard কিছুই না)
 PC → USB cable → ESP32 D25 → XH-M542 → exciter। Firmware [`DuburiSender`](../../firmware/DuburiSender/DuburiSender.ino), page [`sender.html`](../../pc/sender.html)।
-এই circuit-এ sender হিসেবে `DuburiModem` চালাবে না: ওটার signal 11 গুণ বড়, exciter পুড়তে পারে।
+এই circuit-এ sender হিসেবে `DuburiModem` চালাবে না: ওটার signal 5.5 গুণ বড়, exciter পুড়তে পারে।
 
 ![Sender and music, ESP32 only](tx_esp_only_wiring.png)
 

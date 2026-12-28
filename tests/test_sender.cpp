@@ -11,6 +11,7 @@ extern "C" {
 #include <vector>
 typedef std::vector<uint8_t> Codes;                  /* DAC values as the chip puts them out: 768 000 per second */
 static const double PI2 = 6.283185307179586, DAC_HZ = 2.0 * OS * RATE;
+static const float FULL = MAX_PEAK_V / 3.3f * 255;    /* loudest swing in DAC steps */
 static int fails = 0;
 #define CHECK(c, ...) do { const bool ok_ = (c); printf(ok_ ? "PASS " : "FAIL "); printf(__VA_ARGS__); printf("\n"); fails += !ok_; } while (0)
 
@@ -60,7 +61,7 @@ static int decode(const Codes &d, int mode, double level, double hiss, const cha
   y.insert(y.end(), 48000, y.empty() ? 0 : y.back());
   for (float v : y) {
     dc += 0.005f * (v - dc);                         /* the amplifier's input lets no DC through */
-    const double a = 1650 + level * (v - dc) / 11.6 + hiss * noise();
+    const double a = 1650 + level * (v - dc) / FULL + hiss * noise();
     const uint16_t x = (uint16_t)min(4095.0, max(0.0, a));
     am_rx_process(&rx, &x, 1);
     am_rx_result_t r;
@@ -232,7 +233,7 @@ static void testSound() {
   y = hear(d);
   step = 0;
   for (size_t i = 1; i < y.size(); i++) step = max(step, fabsf(y[i] - y[i - 1]));
-  CHECK(step < 0.15f && steady(d, d.size() - 100000, 40), "the music runs out at full swing: dies away softly (biggest step %.2f of 11.6), then dead silent", (double)step);
+  CHECK(step < 0.013f * FULL && steady(d, d.size() - 100000, 40), "the music runs out at full swing: dies away softly (biggest step %.2f of %.1f), then dead silent", (double)step, (double)FULL);
 }
 
 static Codes playNotes(const Note *n, int count, int stop_after) {
@@ -272,7 +273,7 @@ static void testTones() {
   std::vector<float> y = hear(d);
   float step = 0;
   for (size_t i = 1; i < y.size(); i++) step = max(step, fabsf(y[i] - y[i - 1]));
-  CHECK(step < 11.6f * 0.66f && d.size() < (size_t)(34 + 8 + 3) * 2 * OS * BLOCK, "'!' ends a tone within one block, without a click");
+  CHECK(step < FULL * 0.66f && d.size() < (size_t)(34 + 8 + 3) * 2 * OS * BLOCK, "'!' ends a tone within one block, without a click");
 }
 
 int main(int argc, char **argv) {

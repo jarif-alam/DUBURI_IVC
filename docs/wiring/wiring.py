@@ -1880,7 +1880,7 @@ def build_tx_esp_only():
         "5. The receiving board keeps  firmware/DuburiModem.  Both must be in the same mode (AIR, WATER or LOW).",
     ], size=13, lh=26)
     note_box(s, 440, 904, 1318, "Why it works without the small parts", [
-        "The firmware does their job: it keeps the signal on D25 small (0.15 V instead of 1.65 V) and smooth, starts softly,",
+        "The firmware does their job: it keeps the signal on D25 small (0.30 V instead of 1.65 V) and smooth, starts softly,",
         "and goes to 0 V when nothing plays. DuburiModem does none of this, so never use it as the sender on this circuit.",
     ], size=13, lh=26)
     port = laptop(s, 40, 890, "file:///.../pc/sender.html", [("DUBURI Sender", 13, "#1f2328", "bold"), ("Connected · node 1", 10, "#1a7f37", "normal"),

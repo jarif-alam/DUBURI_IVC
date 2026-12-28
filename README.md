@@ -110,7 +110,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 
 - Chrome বা Edge-এ [`pc/sender.html`](pc/sender.html) → **Connect board**। লেখা পাঠাও, অথবা **Play a tab's sound** দিয়ে YouTube-এর tab, বা **Choose songs** দিয়ে PC-র গান বাজাও।
 - গান চলার মাঝে লেখা পাঠালে গান থামে, লেখা যায়, তারপর গান আবার চলে।
-- শব্দ বাড়ানো-কমানো শুধু amplifier-এর VOL knob দিয়ে। D25-এর signal ইচ্ছা করে ছোট (0.15 V), যাতে knob যেখানেই থাকুক শব্দ না ফাটে আর exciter না পোড়ে।
+- শব্দ বাড়ানো-কমানো শুধু amplifier-এর VOL knob দিয়ে। শূন্য থেকে আস্তে আস্তে বাড়াও, শব্দ ফাটতে শুরু করলে একটু কমাও, এর উপরে আর না: ফাটা শব্দেই exciter পোড়ে। D25-এর signal 0.30 V (`MAX_PEAK_V`), 0.40-এর বেশি দিও না।
 - কিছু না বাজলে D25 ঠিক 0 V-এ থাকে, তাই চুপ।
 - এই board শোনে না, শুধু পাঠায়। Receiver board-এ `DuburiModem` থাকবে, আর দুটোতে একই mode বাছতে হবে।
 
@@ -151,7 +151,9 @@ duburi_ivc/
 │   ├── DUBURI_Technical_Design.pdf   engineering document
 │   ├── L_theke_tone_BN.pdf / L_to_tones_EN.pdf   "একটা অক্ষর কীভাবে সুর হয়"
 │   └── DUBURI_IVC_Guide.pdf  প্রথম দিকের (অক্টোবর) গাইড, পুরনো hardware; ইতিহাসের জন্য রাখা
+├── GAZEBO_CLI_TASK.md        Claude Code-কে দিলে নিজেই Gazebo test চালায়
 ├── sim/                      computer-এ virtual pool / ঘর simulation আর তার ফল
+│   └── gazebo/               Gazebo-তে পুল + ROV + CCTV mic: ./run.sh setup, তারপর ./run.sh live
 └── tests/                    modem code-এর unit test (C)
 ```
 
