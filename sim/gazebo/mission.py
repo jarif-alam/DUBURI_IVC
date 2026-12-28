@@ -9,7 +9,7 @@ from gz.msgs10.odometry_pb2 import Odometry
 from gz.transport13 import Node
 from make_world import MIC, D
 OUT = sys.argv[1]; os.makedirs(OUT + "/cam", exist_ok=True)
-HOLD = 18.5                                     # s: a 5-letter message in LOW mode, every packet twice
+HOLD = 24.0                                     # s: a 5-letter message in LOW mode, every packet twice, and the rest that keeps the exciter cool
 node, st, lock = Node(), {}, threading.Lock()
 pub = {n: node.advertise(f"/model/rov/joint/{n}_joint/cmd_thrust", Double) for n in ("port", "starboard", "vertical")}
 track, sends, goal = [], [], dict(x=MIC[0] + 3, yaw=0.0, speed=0.0)

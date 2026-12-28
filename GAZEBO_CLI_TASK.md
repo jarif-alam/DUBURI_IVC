@@ -58,7 +58,7 @@ In `make_world.py`: `L, W, D` is the pool, `MIC` the place of the microphone.
 * `mission done` appears, and 9 messages were sent.
 * With the numbers as they are, every message arrives with every microphone, SNR at 30 m about 25 to 30 dB in LOW mode.
   If the text arrives nowhere, something is broken: look at `out/gazebo.log` and run `make -C tests && ./tests/test_sender`.
-* The video is about 75 s long and has sound.
+* The video is about 73 s long and has sound.
 
 ## If something goes wrong
 | Sign | Do this |

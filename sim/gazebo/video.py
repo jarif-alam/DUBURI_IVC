@@ -70,7 +70,7 @@ for s in sends:
     for i in range(int(len(y) / 48000 * FPS)): frame(s["t"] + i / FPS, f"sending  {s['text']}", s, i / FPS, im)
     log.append(s); m = s["mics"]["cctv_soft"]; ok = m["text"] == s["text"]
     for i in range(int(1.6 * FPS)): frame(s["t"] + 17, "sent", None, sec, im, (f"received at {s['d']:.0f} m:  {m['text'] or 'nothing'}", ok))
-    audio.append(y); prev = s["t"] + 18.5
+    audio.append(y); prev = s["t"] + 24
 for i in range(2 * FPS): frame(prev, "mission done")
 ff.stdin.close(); ff.wait(); audio.append(np.zeros(max(0, int(frames / FPS * 48000) - sum(map(len, audio))))); y = (np.concatenate(audio) * 20000).astype("<i2")
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", OUT + "/silent.mp4", "-f", "s16le", "-ar", "48000", "-ac", "1", "-i", "-", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", OUT + "/duburi_gazebo.mp4"], input=y.tobytes(), check=True); os.remove(OUT + "/silent.mp4")

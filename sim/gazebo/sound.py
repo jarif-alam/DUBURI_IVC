@@ -39,7 +39,7 @@ def firmware(jobs):
             if line.startswith("TXDONE"): break
         time.sleep(.2); p.kill()
         x = np.fromfile(f, np.uint8).astype(np.float32); x = x[:len(x) // 96 * 96]
-        y = sg.resample_poly(x - 40, 25, 96); y[np.r_[:FA // 2]] = 0                  # 768 kHz -> 200 kHz, without the wake-up glide
+        y = sg.resample_poly(x - 40, 25, 96, padtype="edge"); y = sg.sosfiltfilt(sg.butter(2, 300, "high", fs=FA, output="sos"), y)   # 768 kHz -> 200 kHz, without the slow glides from and to 0 V
         a = np.flatnonzero(abs(y) > 2); y = y[max(0, a[0] - 200):a[-1] + 200]
         out.append(np.r_[np.zeros(FA // 2), y * (3.3 / 255), np.zeros(FA // 2)].astype(np.float32))
     return out
