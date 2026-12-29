@@ -138,7 +138,7 @@ for (const [mode, fsr] of [["air", 48000], ["air", 44100], ["water", 48000], ["w
   check(reps === 6 && done && done.ok === 1 && Buffer.from(done.data).toString() === "Hello world", "repeats dropped, message complete");
   const t3 = new AM.TextRx();
   pk.slice(0, 5).forEach((p, i) => t3.feed(p, 9, 1000 * i));
-  const m = t3.poll(4000 + 8100);
+  const m = t3.poll(4000 + 22100);
   check(m && m.ok === 0 && m.data.length === 12 && m.lostmask[10] === 1, "lost LAST -> timeout gives message with lost tail");
 }
 

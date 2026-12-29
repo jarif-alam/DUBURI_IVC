@@ -42,7 +42,7 @@
 #error "Install Arduino-ESP32 core 3.x (Tools > Board > Boards Manager > esp32 by Espressif)"
 #endif
 
-#define FW_VERSION "2.1"
+#define FW_VERSION "2.2"
 
 /* Command numbers (you can add your own: 10..255 are free) */
 enum {

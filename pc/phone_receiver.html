@@ -137,7 +137,7 @@ var AMCore = (function () {
     air: { name: "air", slot: 0.040, win: 0.032 },
   };
   const F_TEXT = 0x2, F_FIRST = 0x8, F_LAST = 0x1, F_ACK_REQ = 0x8, F_IS_ACK = 0x4;
-  const TEXT_MAX = 64, TEXT_TIMEOUT_MS = 8000, TEXT_DUP_MS = 6000;
+  const TEXT_MAX = 64, TEXT_TIMEOUT_MS = 22000, TEXT_DUP_MS = 12000;
 
   const toneHz = (k) => 3000 + 250 * k;
   const round = (x) => Math.round(x);
@@ -449,7 +449,7 @@ var AMCore = (function () {
       if (!isText(p)) return [];
       const s = this.s[p.src & 15], seq = p.seq & 15, out = [];
       const recent = s.haveSeq && now - s.lastMs < TEXT_TIMEOUT_MS;
-      if (s.haveSeq && seq === s.lastSeq && now - s.lastMs < TEXT_DUP_MS) return -1;
+      if (s.haveSeq && seq === s.lastSeq && now - s.lastMs < TEXT_DUP_MS) { s.lastMs = now; return -1; }
       if (p.flags & F_FIRST) {
         if (s.active) { const miss = (seq - s.lastSeq - 1) & 15; this._lostPk(s, miss < 1 ? 1 : miss); out.push(this._finish(s)); }
         this._start(s, p, true);

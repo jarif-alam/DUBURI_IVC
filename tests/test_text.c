@@ -157,6 +157,27 @@ static void test_losses(void)
     CHECK(memcmp(out[0].data + 4, "o world", 7) == 0);
 }
 
+/* The heat guard makes long LOW messages slow: one 2.56 s packet every 5.12 s, so with repeats a
+ * new one comes only every 10 or 15 s. That must stay one message. bad: bit k = copy k damaged */
+static void test_slow_sender(int repeats, unsigned bad)
+{
+    am_packet_t q[40];
+    am_text_rx_t rx;
+    am_text_msg_t out[2], late;
+    am_text_rx_init(&rx);
+    int n = make_packets("MOVE LEFT", 9, 3, q), done = 0, copy = 0;
+    uint32_t t = 0;
+    memset(out, 0, sizeof out);
+    for (int i = 0; i < n; i++)
+        for (int k = 0; k < repeats; k++, t += 5120, copy++) {
+            CHECK(am_text_rx_poll(&rx, t, &late) == 0);
+            if (bad >> (copy % 6) & 1) continue;
+            int r = am_text_rx_feed(&rx, &q[i], 9.0f, t, out);
+            if (r > 0) done += r;
+        }
+    CHECK(done == 1 && out[0].ok == 1 && out[0].len == 9 && memcmp(out[0].data, "MOVE LEFT", 9) == 0);
+}
+
 static void test_two_senders(void)
 {
     am_packet_t a[40], b[40];
@@ -199,6 +220,11 @@ int main(void)
     test_roundtrip(big);
     test_repeats();
     test_losses();
+    test_slow_sender(1, 0);
+    test_slow_sender(2, 0);
+    test_slow_sender(2, 0x06);   /* 1st copy good, 2nd and 3rd damaged, ... */
+    test_slow_sender(3, 0);
+    test_slow_sender(3, 0x0A);   /* the middle copy damaged */
     test_two_senders();
     test_hex();
     if (fails) {

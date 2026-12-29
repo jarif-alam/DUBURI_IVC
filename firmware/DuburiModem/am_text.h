@@ -27,8 +27,9 @@ extern "C" {
 #define AM_FLAG_LAST        0x1   /* (text only) last packet of a message    */
 
 #define AM_TEXT_MAX         64    /* bytes per message                       */
-#define AM_TEXT_TIMEOUT_MS  8000  /* give up on a half message after this    */
-#define AM_TEXT_DUP_MS      6000  /* same seq within this time = a repeat    */
+/* The heat guard can make the sender rest until one 2.56 s packet takes 5.12 s. */
+#define AM_TEXT_TIMEOUT_MS  22000 /* give up on a half message after this    */
+#define AM_TEXT_DUP_MS      12000 /* same seq within this time = a repeat    */
 
 /* ---- Sender ---- */
 int  am_text_npackets(int len);                      /* ceil(len / 2)         */

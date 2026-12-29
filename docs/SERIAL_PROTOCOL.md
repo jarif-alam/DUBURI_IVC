@@ -108,7 +108,7 @@ DUBURI frame (+ CRC-16, + convolutional code, 64 slots), with:
 
 The receiver drops a packet whose `seq` equals the previous one from the same
 sender (a repeat), fills gaps in `seq` with lost bytes, and finishes the message at
-LAST, at a new FIRST, or after 8 s of silence.
+LAST, at a new FIRST, or after 22 s of silence (8 s before firmware 2.2, too short for long LOW messages).
 
 ## Firmware 2.1 additions
 

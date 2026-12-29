@@ -20,6 +20,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | **পানির নিচের exciter housing (CAD, 3D print)** | [`hardware/housing/`](hardware/housing/): STEP, STL, মাপ আর কারণ |
 | **ESP32-এ code upload করতে** | Sender: [`firmware/DuburiSender/`](firmware/DuburiSender/), receiver: [`firmware/DuburiModem/`](firmware/DuburiModem/), নিচে "Firmware" অংশ |
 | **পাঠাতে / পেতে (PC-র page)** | [`pc/sender.html`](pc/sender.html), [`pc/receiver.html`](pc/receiver.html) |
+| **শুধু 10 kHz-এর উপরের সুরে** | [`pc/sender_HIGH.html`](pc/sender_HIGH.html), [`pc/receiver_HIGH.html`](pc/receiver_HIGH.html) |
 | **ফোন দিয়ে শুনতে** | [`pc/phone_receiver.html`](pc/phone_receiver.html) |
 | **পুরো বাংলা গাইড (কেনাকাটা, wiring, test, সমস্যা)** | [`docs/TEXT_MODEM_GUIDE.md`](docs/TEXT_MODEM_GUIDE.md) |
 | **System কীভাবে কাজ করে (engineering document)** | [`docs/DUBURI_Technical_Design.pdf`](docs/DUBURI_Technical_Design.pdf) |
@@ -38,7 +39,9 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 | **WATER** | 3–8.75 kHz | 1.28 s (সবচেয়ে দ্রুত) | পানিতে, যখন mic উঁচু সুর ভালো শোনে |
 | **LOW** | 1.5–4.4 kHz | 2.56 s | পানিতে, যখন mic শুধু নিচু সুর শোনে (যেমন VB-SP06) |
 
-কোন mode দেবে, জানতে receiver page-এর **Channel test** চালাও। Page নিজেই বলে দেয় (নিচে ছবি)।
+**শুধু উঁচু সুর:** `sender_HIGH.html` আর `receiver_HIGH.html` (বেগুনি রঙের page) সব সুর 10 kHz-এর উপরে রাখে: AIR আর WATER 10.25–14.3 kHz, **HIGH 15 kHz-এর উপরে** (সবচেয়ে দুর্বল)। Sender board-এ একই `DuburiSender` থাকে, নতুন কিছু upload লাগে না। Receiver-এ mic লাগে **computer-এ** (mic socket বা USB sound card): ESP32 receiver এই সুর শোনে না। দুই দিকেই HIGH page খুলতে হবে।
+
+কোন mode দেবে, জানতে সাধারণ receiver page-এর **Channel test** চালাও। Page নিজেই বলে দেয় (নিচে ছবি)।
 
 ---
 
@@ -140,7 +143,7 @@ duburi_ivc/
 ├── firmware/DuburiSender/    sender + গান (এক ফাইল)
 ├── firmware/DuburiModem/     receiver / পুরো modem (config.h শুধু এটাই বদলাও)
 ├── hardware/housing/         exciter housing: STEP, STL, DXF, CAD script
-├── pc/                       sender.html, receiver.html, phone_receiver.html
+├── pc/                       sender.html, receiver.html, sender_HIGH.html, receiver_HIGH.html, phone_receiver.html
 │   └── test/                 page-এর automatic test
 ├── docs/
 │   ├── wiring/               সব breadboard ছবি (.png), placement.md, ছবি বানানোর script
@@ -167,6 +170,7 @@ make -C tests && ./tests/test_core && ./tests/test_text   # modem unit test (+ s
 node pc/test/ui_test.js                                    # web page test (Playwright + Chromium)
 node pc/test/sender_test.js                                # আসল page + আসল DuburiSender (PC-তে চলে) + receiver
 xvfb-run -a node pc/test/tab_test.js                       # YouTube-এর মতো আরেকটা tab-এর শব্দ
+node pc/test/high_test.js                                  # sender_HIGH + DuburiSender + receiver_HIGH
 node pc/test/audio_test.js                                 # ল্যাপটপ speaker/mic mode
 node pc/test/phone_test.js                                 # ফোন receiver
 python3 pc/test/make_vectors.py && node pc/test/amcore_test.js   # JavaScript modem == C modem
@@ -177,13 +181,14 @@ python3 docs/wiring/wiring.py                              # wiring ছবি + 
 python3 docs/wiring/build_connection_guide.py              # docs/connection_guide.html
 node docs/explainer/build_explainer.js                     # "L" explainer PDF
 python3 pc/sync_common.py                                  # sender.html-এর common অংশ বাকি page-এ কপি
+python3 pc/make_high.py                                    # তারপর এটা: sender_HIGH.html, receiver_HIGH.html আবার বানায়
 ```
 
 Python package: `numpy scipy matplotlib schemdraw`।
 
 ## অবস্থা
 
-- DuburiModem 2.1 (AIR / WATER / LOW, channel test, দুই copy মিলিয়ে decode), DuburiSender 3.0 (লেখা + গান)। সব unit আর page test pass করে।
+- DuburiModem 2.2 (AIR / WATER / LOW, channel test, দুই copy মিলিয়ে decode), DuburiSender 3.0 (লেখা + গান)। সব unit আর page test pass করে।
 - DuburiSender আসল ESP32 আর exciter-এ এখনো যাচাই বাকি; test হয়েছে PC-তে, আসল code আর receiver-এর আসল decoder দিয়ে।
 - Simulation-এ দুর্বল mic-এ LOW mode WATER-এর চেয়ে 15–25 dB বেশি margin দেয় ([`sim/results/low_band_stress.txt`](sim/results/low_band_stress.txt))।
 - **আসল pool-এ এখনো পুরো পরীক্ষা হয়নি।** প্রথমে Channel test চালাও, তারপর mode বেছে নাও।

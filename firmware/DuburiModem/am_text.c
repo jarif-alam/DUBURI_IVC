@@ -82,8 +82,10 @@ int am_text_rx_feed(am_text_rx_t *t, const am_packet_t *p, float q_db,
     int nout = 0;
 
     /* A repeat of the packet we just took (sender's "repeat" setting). */
-    if (s->have_seq && seq == s->last_seq && (uint32_t)(now_ms - s->last_ms) < AM_TEXT_DUP_MS)
+    if (s->have_seq && seq == s->last_seq && (uint32_t)(now_ms - s->last_ms) < AM_TEXT_DUP_MS) {
+        s->last_ms = now_ms;                             /* it is still sending */
         return -1;
+    }
 
     if (p->flags & AM_FLAG_FIRST) {
         if (s->active) {                                 /* its LAST was lost */
