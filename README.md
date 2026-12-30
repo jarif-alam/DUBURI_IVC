@@ -42,7 +42,7 @@ PC 1 (sender.html) ─USB─ ESP32 ─ amplifier ─ speaker/exciter  ))) শব
 
 **শুধু উঁচু সুর:** `sender_HIGH.html` আর `receiver_HIGH.html` (বেগুনি রঙের page) সব সুর 10 kHz-এর উপরে রাখে: AIR আর WATER 10.25–14.3 kHz, **HIGH 15 kHz-এর উপরে** (সবচেয়ে দুর্বল)। Sender board-এ একই `DuburiSender` থাকে, নতুন কিছু upload লাগে না। Receiver-এ mic লাগে **computer-এ** (mic socket বা USB sound card): ESP32 receiver এই সুর শোনে না। দুই দিকেই HIGH page খুলতে হবে।
 
-**সবচেয়ে দূরে (RGB):** `sender_RGB.html` আর `receiver_RGB.html` শুধু R, G, B এই তিন অক্ষর যেকোনো order-এ পাঠায়। 12টা সুর: START, R, G, B প্রত্যেকের ৩টা করে (2.8–3.3, 5.3–5.7 আর 6.8–7.3 kHz-এ)। ৩টার যেকোনো একটা শুনলেই চলে, প্রতিটা অক্ষর 2 s, আর receiver কয়েকবারের শব্দ যোগ করে। Simulation-এ LOW-এর চেয়ে প্রায় 15–18 dB দুর্বল শব্দেও পড়তে পারে ([`sim/rgb_sim.py`](sim/rgb_sim.py))। Sender-এ একই `DuburiSender`; receiver-এ `DuburiModem` 2.3, অথবা mic সরাসরি computer-এ।
+**সবচেয়ে দূরে (RGB):** `sender_RGB.html` আর `receiver_RGB.html` শুধু R, G, B এই তিন অক্ষর যেকোনো order-এ পাঠায়। 12টা সুর: START, R, G, B প্রত্যেকের ৩টা করে (2.8–3.3, 5.3–5.7 আর 6.8–7.3 kHz-এ)। ৩টার যেকোনো একটা শুনলেই চলে, প্রতিটা অক্ষর 2 s, আর receiver কয়েকবারের শব্দ যোগ করে। Simulation-এ LOW-এর চেয়ে প্রায় 15–18 dB দুর্বল শব্দেও পড়তে পারে ([`sim/rgb_sim.py`](sim/rgb_sim.py))। Sender-এ একই `DuburiSender`; receiver-এ `DuburiModem` 2.3, অথবা mic সরাসরি computer-এ। VS Code বা bot-এর computer-এ চালাতে [`pc/rgb_receiver.py`](pc/rgb_receiver.py) (Python)।
 
 কোন mode দেবে, জানতে সাধারণ receiver page-এর **Channel test** চালাও। Page নিজেই বলে দেয় (নিচে ছবি)।
 
