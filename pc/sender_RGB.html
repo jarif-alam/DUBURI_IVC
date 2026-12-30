@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB · DUBURI Sender long range</title>
+<style>
+/* ===== COMMON CSS START ===== */
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --soft: #eef1f6; --soft2: #e6eaf1;
+  --ink: #152033; --muted: #5b6a80; --faint: #8a97aa; --line: #dde3eb;
+  --accent: #0a7c76; --accent-ink: #ffffff; --accent-soft: #dff1ef;
+  --pre: #d9891f; --pre-soft: #fbeedb;
+  --good: #1d8a4a; --good-soft: #def3e6; --warn: #a86a0c; --warn-soft: #fbefd6;
+  --bad: #c0362c; --bad-soft: #fbe1de; --demo: #6a4bc4; --demo-soft: #ece6fb;
+  --hdr: #ffffff; --shadow: 0 1px 2px rgba(20,32,51,.06), 0 4px 14px rgba(20,32,51,.05);
+  --air: #2d7fd3; --water: #164a8a; --low: #17705e;
+  --chipL: 42%; --chipBgA: .14; --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e131a; --panel: #151c26; --soft: #1b2430; --soft2: #222d3b;
+    --ink: #e5ecf5; --muted: #9aa8bb; --faint: #6f7d91; --line: #263243;
+    --accent: #2bb5ab; --accent-ink: #062321; --accent-soft: #123532;
+    --pre: #f0a445; --pre-soft: #3a2a12;
+    --good: #45c27a; --good-soft: #13301f; --warn: #e3a23b; --warn-soft: #362710;
+    --bad: #f0675b; --bad-soft: #3a1714; --demo: #a68cf5; --demo-soft: #261d42;
+    --hdr: #121922; --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --air: #3b8fe6; --water: #2a64b8; --low: #2a9a80;
+    --chipL: 70%; --chipBgA: .18;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", "Nirmala UI", "Vrinda", sans-serif;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.mono { font-family: var(--mono); }
+header.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 22px; background: var(--hdr); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo { width: 38px; height: 38px; flex: none; }
+.title { font-weight: 700; font-size: 17px; letter-spacing: .1px; }
+.role { color: var(--muted); font-size: 13px; }
+.conn { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+  background: var(--soft); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.pill.on { background: var(--good-soft); color: var(--good); }
+.pill.on::before { background: var(--good); }
+.pill.demo { background: var(--demo-soft); color: var(--demo); }
+.pill.demo::before { background: var(--demo); }
+.pill.audio { background: var(--accent-soft); color: var(--accent); }
+.pill.audio::before { background: var(--accent); }
+.pill.lost { background: var(--bad-soft); color: var(--bad); }
+.pill.lost::before { background: var(--bad); }
+.btn {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 7px 13px;
+  cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--faint); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.07); border-color: var(--accent); }
+.btn.primary:disabled { background: var(--soft2); border-color: var(--line); color: var(--faint); opacity: 1; }
+.btn.danger { color: var(--bad); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 4px 9px; font-size: 13px; border-radius: 7px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 36px; height: 20px; border-radius: 999px; background: var(--soft2); position: relative; transition: background .15s; flex: none; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.switch input:checked + .track { background: var(--demo); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.banner { margin: 12px 22px 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; border: 1px solid transparent; }
+.banner b { font-weight: 700; }
+.banner.warn { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.banner.bad { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.banner.demo { background: var(--demo-soft); color: var(--demo); border-color: color-mix(in srgb, var(--demo) 30%, transparent); }
+.banner.audio { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+main.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; padding: 18px 22px 8px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+.card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card h2 .count { margin-left: auto; }
+.card .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.hint { color: var(--muted); font-size: 13px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.accent { background: var(--accent-soft); color: var(--accent); }
+.chip.pre { background: var(--pre-soft); color: var(--pre); }
+details.log > summary { cursor: pointer; font-weight: 700; font-size: 16px; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.log > summary::-webkit-details-marker { display: none; }
+details.log > summary::before { content: "▸"; color: var(--muted); font-size: 13px; transition: transform .15s; display: inline-block; }
+details.log[open] > summary::before { transform: rotate(90deg); }
+.logtools { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.logtools label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.logbox {
+  height: 220px; overflow: auto; background: var(--soft); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-all;
+}
+.logbox .o { color: var(--accent); }
+.logbox .e { color: var(--bad); }
+.logbox .s { color: var(--faint); }
+.logbox .t { color: var(--faint); margin-right: 8px; }
+.cmdform { display: flex; gap: 8px; margin-top: 8px; }
+.cmdform input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 7px 10px; font-family: var(--mono); font-size: 13px; }
+.scopebars { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; align-items: end; height: 110px; padding: 6px 4px 0; background: var(--soft); border-radius: 10px; border: 1px solid var(--line); position: relative; }
+.scopebars .bar { background: var(--faint); border-radius: 3px 3px 0 0; min-height: 2px; transition: height .2s ease, background .2s; opacity: .55; }
+.scopebars .bar.hot { background: var(--accent); opacity: 1; }
+.scopelabels { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; padding: 3px 4px 0; font-size: 11px; color: var(--muted); }
+.scopelabels span { text-align: center; white-space: nowrap; overflow: visible; }
+footer { color: var(--faint); font-size: 12px; padding: 4px 22px 22px; }
+.modebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 22px 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.modelab { font-weight: 700; font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--soft); }
+.segbtn { border: 0; background: transparent; padding: 7px 14px; cursor: pointer; font-weight: 800; font-size: 14px; letter-spacing: .4px; color: var(--muted); display: inline-flex; align-items: baseline; gap: 6px; }
+.segbtn small { font-weight: 600; font-size: 12px; letter-spacing: 0; opacity: .85; }
+.segbtn + .segbtn { border-left: 1px solid var(--line); }
+.segbtn:disabled { cursor: not-allowed; opacity: .55; }
+.segbtn.active[data-mode="air"] { background: var(--air); color: #fff; opacity: 1; }
+.segbtn.active[data-mode="water"] { background: var(--water); color: #fff; opacity: 1; }
+.segbtn.active[data-mode="low"] { background: var(--low); color: #fff; opacity: 1; }
+.segbtn.pending { outline: 2px dashed var(--faint); outline-offset: -4px; }
+#modeDesc { font-size: 14px; }
+#modeDesc b { font-weight: 700; }
+.modenote { margin-left: auto; color: var(--warn); font-size: 13px; font-weight: 600; }
+@media (max-width: 1040px) { main.grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  header.top, .modebar, .banner { margin-left: 12px; margin-right: 12px; }
+  header.top { padding: 10px 12px; margin: 0; }
+  main.grid { padding: 14px 12px 8px; }
+  .seg { width: 100%; }
+  .segbtn { flex: 1 1 0; flex-direction: column; align-items: center; gap: 0; padding: 6px 6px; text-align: center; }
+  .segbtn small { font-size: 11px; line-height: 1.2; }
+  .modenote { margin-left: 0; }
+}
+/* ===== COMMON CSS END ===== */
+/* The blocks COMMON CSS, SERIAL LINK and RGB CORE are copied here by pc/sync_common.py. */
+:root { --r: #d8342b; --g: #1c9a4b; --b: #2467d6; --s: #6b7688; }
+main { max-width: 980px; margin: 0 auto; padding: 18px 22px 8px; display: flex; flex-direction: column; gap: 18px; }
+.big { background: var(--ink); color: var(--panel); border-radius: 6px; padding: 2px 8px; font-size: 13px; margin-left: 4px; white-space: nowrap; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.slotbox { height: 110px; border-radius: 14px; border: 2px dashed var(--line); background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 56px; font-weight: 800; color: var(--faint); }
+.R { background: var(--r) !important; border: 0; color: #fff !important; } .G { background: var(--g) !important; border: 0; color: #fff !important; } .B { background: var(--b) !important; border: 0; color: #fff !important; } .S { background: var(--s) !important; color: #fff !important; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.quick button { font: 700 16px var(--mono); padding: 8px 12px; letter-spacing: 2px; }
+.quick button.on { outline: 3px solid var(--accent); }
+.field select { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 7px 10px; }
+#send { font-size: 17px; padding: 10px 28px; } .push { margin-left: auto; }
+.time { display: flex; gap: 3px; margin: 14px 0 6px; } .time > div { flex: 1; display: flex; gap: 2px; opacity: .28; } .time > div.on { opacity: 1; } .time i { flex: 1; height: 22px; border-radius: 4px; text-align: center; font: 700 12px/22px var(--mono); font-style: normal; } .time i.now { outline: 3px solid var(--pre); }
+#state { font-weight: 600; min-height: 22px; } #state.good { color: var(--good); } #state.bad { color: var(--bad); }
+.hz { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+table.tones { border-collapse: collapse; font-size: 14px; } .tones td, .tones th { padding: 5px 14px 5px 0; text-align: left; } .tones .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+.scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="var(--ink)"/><circle cx="12" cy="20" r="5" fill="#ff5a50"/><circle cx="20" cy="20" r="5" fill="#35c76e"/><circle cx="28" cy="20" r="5" fill="#4c8dff"/></svg>
+    <div><div class="title">DUBURI Sender <span class="big">RGB · long range</span></div><div class="role">Only R, G and B, in any order. Slow, but it reaches much further than text.</div></div>
+  </div>
+  <div class="conn"><span id="pill" class="pill">Not connected</span><button id="connect" class="btn primary">Connect board</button><button id="speaker" class="btn" title="No ESP32? The tones come out of this computer">Use this computer's speaker</button><button id="disconnect" class="btn" hidden>Disconnect</button></div>
+</header>
+<div id="error" class="banner bad" hidden></div>
+<main>
+  <div class="card">
+    <h2>1 · Which order?</h2>
+    <p class="sub">Press the letters in the order you want (the last one fills itself in), or press one of the six orders.</p>
+    <div class="slots"><div class="slotbox"></div><div class="slotbox"></div><div class="slotbox"></div></div>
+    <div class="row" id="letters"><button class="btn R" data-l="R">R</button><button class="btn G" data-l="G">G</button><button class="btn B" data-l="B">B</button><button class="btn" id="clear">Clear</button><span class="quick row" id="quick" style="margin:0 0 0 auto"></span></div>
+    <div class="row">
+      <label class="field">Play it <select id="times"><option value="1">once (8 s)</option><option value="2">2 times (25 s)</option><option value="4" selected>4 times (1 min), reaches furthest</option><option value="0">again and again, until I press Stop</option></select></label>
+      <button id="stop" class="btn push" disabled>Stop</button><button id="send" class="btn primary" disabled>Send</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2 · Being played</h2>
+    <div id="state" class="hint">Connect the board first.</div>
+    <div class="time" id="time"></div>
+    <div class="row"><span class="hz" id="hz">— Hz</span><span class="hint" id="left"></span></div>
+    <p class="hint">The exciter rests as long as it plays. The receiver adds up what it heard in all rounds, so every round makes a weak signal clearer.</p>
+  </div>
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="sub">START and every letter last 2 s each. A letter jumps between its three tones; hearing any one of them is enough.</p>
+    <div class="scroll"><table class="tones" id="tones"></table></div>
+    <p class="hint">First time: turn VOL fully down before the 12 V goes on, then raise it slowly. If the exciter gets too hot to hold, stop. Board: firmware/DuburiSender, unchanged. The receiver must open <b>receiver_RGB.html</b>.</p>
+  </div>
+</main>
+<footer>DUBURI IVC · RGB sender · works offline</footer>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* ===== SERIAL LINK START ===== */
+/* ---------- Real board over Web Serial ----------
+   opts.bauds: speeds to try, first the usual one. With more than one, a speed counts as right when
+   the board answers "info". opts.onMore(n): the board can take n more blocks of music (single
+   bytes FA / FB between the lines; they never occur in UTF-8 text). */
+class SerialLink {
+  constructor(onLine, onClose, opts) {
+    this.onLine = onLine; this.onClose = onClose; this.isDemo = false;
+    this.bauds = (opts && opts.bauds) || [115200]; this.onMore = (opts && opts.onMore) || null;
+    this.port = null; this.buf = ""; this.alive = false; this.wq = Promise.resolve();
+  }
+  async connect() {
+    this.port = await navigator.serial.requestPort();
+    this.enc = new TextEncoder();
+    for (let i = 0; ; i++) {
+      await this._open(this.bauds[i]);
+      const last = i + 1 === this.bauds.length;
+      if (this.bauds.length < 2 || await this._answers() || (last && this.alive)) { this.answered = true; return; }
+      if (last || !this.alive) throw new Error("the board was unplugged");
+      await this._cleanup();
+    }
+  }
+  async _open(baud) {
+    const port = this.port;
+    await port.open({ baudRate: baud, bufferSize: 65536 });
+    this.baud = baud; this.buf = ""; this.answered = false; this.alive = true; this.wq = Promise.resolve();
+    this.writer = port.writable.getWriter();
+    this._onDisc = () => this._lost("The board was unplugged.");
+    if (port.addEventListener) port.addEventListener("disconnect", this._onDisc);
+    this.loop = this._readLoop();
+  }
+  async _answers() {          /* opening the port may restart the board: give it 2.4 s */
+    for (let i = 0; i < 24 && this.alive && !this.answered; i++) {
+      if (i % 4 === 0) this.send("\ninfo");
+      await sleep(100);
+    }
+    return this.answered;
+  }
+  async _readLoop() {
+    const port = this.port;
+    while (this.alive && port.readable) {
+      const dec = new TextDecoder();
+      const reader = this.reader = port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) this._feed(value, dec);
+        }
+      } catch (e) {            /* a glitch on the line: open a new reader. Unplugged: readable is null */
+        if (this.alive && !port.readable) { this._lost("Lost the board (" + (e && e.message ? e.message : e) + ")."); return; }
+      } finally {
+        try { reader.releaseLock(); } catch (_) { /* already released */ }
+      }
+    }
+    if (this.alive) this._lost("The board stopped answering.");
+  }
+  _feed(bytes, dec) {
+    let more = 0;
+    for (const c of bytes) if (c >= 0xF8) more++;
+    if (more) {
+      const text = bytes.filter((c) => c < 0xF8), n = bytes.filter((c) => c === 0xFA || c === 0xFB).length;
+      if (n && this.onMore) this.onMore(n);
+      bytes = text;
+    }
+    this.buf += dec.decode(bytes, { stream: true });
+    let i;
+    while ((i = this.buf.indexOf("\n")) >= 0) {
+      const line = this.buf.slice(0, i).replace(/\r/g, "");
+      this.buf = this.buf.slice(i + 1);
+      if (/^INFO\b.* mode=/.test(line)) this.answered = true;
+      if (this.answered || this.bauds.length < 2) this.onLine(line);          /* before that: maybe the wrong speed, rubbish */
+    }
+    if (this.buf.length > 8192) { this.onLine(this.buf.slice(0, 200)); this.buf = ""; }
+  }
+  send(line) { return this.sendBytes(this.enc.encode(line + "\n")); }
+  sendBytes(data) {
+    if (!this.alive) return Promise.resolve();
+    const w = this.writer;
+    this.wq = this.wq.then(() => w.write(data)).catch((e) => {
+      if (this.alive && w === this.writer) this._lost("Could not write to the board (" + (e && e.message ? e.message : e) + ").");
+    });
+    return this.wq;
+  }
+  async reset() {             /* esptool-style: EN low pulse while IO0 stays high */
+    if (!this.port) return;
+    await this.port.setSignals({ dataTerminalReady: false, requestToSend: true });
+    await sleep(100);
+    await this.port.setSignals({ requestToSend: false });
+  }
+  async _cleanup() {
+    this.alive = false;
+    const port = this.port;
+    if (port && port.removeEventListener) port.removeEventListener("disconnect", this._onDisc);
+    try { if (this.reader) await this.reader.cancel(); } catch (_) { /* ignore */ }
+    await this.loop;                                       /* it has let go of the reader: the port can be closed */
+    try { if (this.writer) this.writer.releaseLock(); } catch (_) { /* ignore */ }
+    try { if (port) await port.close(); } catch (_) { /* ignore */ }
+  }
+  async disconnect() { await this._cleanup(); }
+  _lost(reason) {
+    if (!this.alive) return;
+    this._cleanup().then(() => this.onClose(reason));
+  }
+}
+
+/* ===== SERIAL LINK END ===== */
+/* ===== RGB CORE START (copied into the RGB pages by pc/sync_common.py) =====
+ * rgb_core.js - the long-range mode: R, G and B in any order. The receiver is firmware/DuburiModem/
+ * rgb_core.c in JavaScript (that file and rgb_core.h explain how it works; pc/test/rgb_test.js compares
+ * the two), plus the sound of a burst, and learning from answers. */
+const RGB = (() => {
+  const TONES = 12, SLOTS = 52, SUM = 4, WIN = 15, PER = 8, HIST = 416, PERIOD = 832, KEEP = HIST + (SUM - 1) * PERIOD, SURE = 6.5, GUESS = 5.5, LEAD = 1.5;
+  const PLACE = Array.from("1202120202021012021021020101201201201212121020202102", Number), ORDERS = ["RGB", "RBG", "GRB", "GBR", "BRG", "BGR"], WHO = ORDERS.map((o) => Array.from(o, (c) => "SRGB".indexOf(c)));
+  const SLOT_S = 0.16, BURST_S = SLOTS * SLOT_S, PERIOD_S = 2 * BURST_S;
+  const hz = (who, place) => [2825, 5275, 6825][place] + 150 * who;
+  /* what plays in slot s: [0 START / 1 R / 2 G / 3 B, place] */
+  const slot = (order, s) => [s < 13 ? 0 : "SRGB".indexOf(order[Math.floor(s / 13) - 1]), PLACE[s]];
+
+  /* The sound of one burst; every tone begins and ends softly. */
+  function burst(order, fs) {
+    const n = Math.round(SLOT_S * fs), out = new Float32Array(n * SLOTS), soft = Math.round(0.005 * fs); let ph = 0;
+    for (let s = 0; s < SLOTS; s++) {
+      const w = 2 * Math.PI * hz(...slot(order, s)) / fs;
+      for (let i = 0; i < n; i++) { ph = (ph + w) % (2 * Math.PI); const e = Math.min(i, n - 1 - i); out[s * n + i] = Math.sin(ph) * (e < soft ? 0.5 - 0.5 * Math.cos(Math.PI * e / soft) : 1); }
+    }
+    return out;
+  }
+
+  class Rx {
+    constructor(fs) {
+      this.fs = fs; this.dc = -1; this.edge = 0.01 * fs; this.n = 0; this.piece = 0; this.step = 0; this.waiting = -1; this.lastAt = 0; this.last = null; this.out = [];
+      const F = () => new Float64Array(TONES); this.hz = Array.from({ length: TONES }, (_, k) => hz(Math.floor(k / 3), k % 3)); this.cos = this.hz.map((f) => Math.cos(2 * Math.PI * f / fs)); this.sin = this.hz.map((f) => Math.sin(2 * Math.PI * f / fs));
+      this.s1 = F(); this.s2 = F(); this.re = Array.from({ length: WIN }, F); this.im = Array.from({ length: WIN }, F); this.median = F(); this.level = F().fill(1.4427); this.win = Array.from({ length: WIN }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (i + 1) / 16));
+      this.share = new Uint8Array(KEEP * TONES).fill(64);
+    }
+    /* x: samples in the units of the ESP32's ADC */
+    process(x) {
+      let at = 0;
+      while (at < x.length) {
+        const m = Math.min(Math.floor(this.edge) - this.n, x.length - at), v = new Float64Array(m);
+        for (let i = 0; i < m; i++) { if (this.dc < 0) this.dc = x[at + i]; this.dc += (x[at + i] - this.dc) / 1024; v[i] = x[at + i] - this.dc; }
+        for (let k = 0; k < TONES; k++) { const c = 2 * this.cos[k]; let a = this.s1[k], b = this.s2[k]; for (let i = 0; i < m; i++) { const s = v[i] + c * a - b; b = a; a = s; } this.s1[k] = a; this.s2[k] = b; }
+        at += m; this.n += m;
+        if (this.n >= Math.floor(this.edge)) { this._piece(); this.edge += 0.01 * this.fs; }
+      }
+    }
+    _piece() {
+      const end = this.n - 1, p = this.piece % WIN;
+      for (let k = 0; k < TONES; k++) {
+        const t = this.hz[k] / this.fs * end, a = 2 * Math.PI * (t - Math.floor(t)), c = Math.cos(a), s = Math.sin(a), x = this.s1[k] - this.s2[k] * this.cos[k], y = this.s2[k] * this.sin[k];
+        this.re[p][k] = x * c + y * s; this.im[p][k] = y * c - x * s; this.s1[k] = this.s2[k] = 0;
+      }
+      this.piece++; if (this.piece & 1 || this.piece < WIN) return;
+      const z = new Float64Array(TONES), creep = this.step < 250 ? 1.05 : 1.01, row = this.step % KEEP * TONES;
+      for (let k = 0; k < TONES; k++) {
+        let x = 0, y = 0; for (let i = 0; i < WIN; i++) { const q = (this.piece + i) % WIN; x += this.win[i] * this.re[q][k]; y += this.win[i] * this.im[q][k]; }
+        const e = x * x + y * y + 1e-6; this.median[k] = this.step === 0 ? e : e > this.median[k] ? this.median[k] * creep : this.median[k] / creep; z[k] = this.level[k] = e / this.median[k];
+      }
+      for (let c = 0; c < 3; c++) { const all = z[c] + z[3 + c] + z[6 + c] + z[9 + c]; for (let w = 0; w < 4; w++) this.share[row + 3 * w + c] = Math.floor(255 * z[3 * w + c] / all + 0.5); }
+      this._try(); this.step++;
+    }
+    _at(burst, s) { const ago = burst * PERIOD + (SLOTS - 1 - s) * PER; return (this.step % KEEP + KEEP - ago) % KEEP * TONES; }
+    _try() {
+      const sum = new Float64Array(10); let c = { score: -99 };
+      for (let k = 1; k <= SUM; k++) {
+        for (let s = 0; s < SLOTS; s++) { const a = this._at(k - 1, s) + PLACE[s], p = Math.floor(s / 13); if (!p) sum[0] += this.share[a]; else for (let w = 1; w <= 3; w++) sum[3 * p - 3 + w] += this.share[a + 3 * w]; }
+        let one = -1, two = -1, which = 0;
+        for (let m = 0; m < 6; m++) { const v = sum[0] + sum[WHO[m][0]] + sum[3 + WHO[m][1]] + sum[6 + WHO[m][2]]; if (v > one) { two = one; one = v; which = m; } else if (v > two) two = v; }
+        const n = k * SLOTS, sd = 255 * Math.sqrt(n * 0.0375), score = (one - 63.75 * n) / sd;
+        if (score > c.score) c = { order: ORDERS[which], score, lead: (one - two) / sd, clear: (one / (255 * n) - 0.25) / 0.75, bursts: k };
+      }
+      this._judge(c);
+    }
+    _cells(c) {
+      const out = [];
+      for (let p = 0; p < 4; p++) for (let w = 0; w < 4; w++) for (let q = 0; q < 3; q++) { let v = 0, n = 0; for (let s = 13 * p; s < 13 * p + 13; s++) if (PLACE[s] === q) for (let k = 0; k < c.bursts; k++, n++) v += this.share[this._at(k, s) + 3 * w + q]; out.push(Math.floor((v + Math.floor(n / 2)) / n)); }
+      return out;                                                  /* 48 numbers: [part][who][place] */
+    }
+    _judge(c) {
+      if (c.score >= GUESS && c.lead >= LEAD && (this.waiting < 0 || c.score > this.best.score)) { this.best = { ...c, cells: this._cells(c) }; this.bestAt = this.step; this.waiting = 0; return; }
+      if (this.waiting < 0 || ++this.waiting < (this.best.clear > 0.45 ? 50 : HIST)) return;
+      this.waiting = -1; let b = this.best; const l = this.last, dt = this.bestAt - this.lastAt, k = Math.floor((dt + PERIOD / 2) / PERIOD), off = dt - k * PERIOD, same = !!l && (dt < HIST || (k < SUM && Math.abs(off) <= 3));
+      b.sure = b.score >= SURE; b.again = same;
+      if (same && b.score <= l.score) {
+        if (dt >= HIST && b.order === l.order) this.lastAt = this.bestAt;
+        if (b.bursts > 1 || dt < HIST || b.order !== l.order) return;
+        b = { ...l, again: true };
+      }
+      this.last = b; this.lastAt = this.bestAt; this.out.push(b);
+    }
+    pop() { return this.out.shift() || null; }
+    levels() { return Array.from(this.level, (v) => 10 * Math.log10(0.6931 * v + 1e-3)); }
+  }
+
+  /* ---------- learning ----------
+   * A record is { cells, clear, truth }: what was heard in the four parts of a burst, how clear it was, and what
+   * the person said was really sent. For each of the 12 tones two things are learned: how much of the sound it
+   * gets when it is really being sent, and how much when it is not. A tone that tells the two apart counts a lot,
+   * one that does not (blocked, noisy, always too loud) counts little. Records about as clear as the new one
+   * (about the same distance) weigh most. A few invented average records keep the start sensible. */
+  function weights(records, clear) {
+    const W = [];
+    for (let w = 0; w < 4; w++) for (let q = 0; q < 3; q++) {
+      const on = [6, 6 * 0.5, 6 * (0.25 + 0.03)], off = [18, 18 * 0.17, 18 * (0.0289 + 0.02)];            /* number, sum, sum of squares */
+      for (const r of records) {
+        const near = Math.exp(-0.5 * ((r.clear - clear) / 0.2) ** 2), who = [0, ...Array.from(r.truth, (c) => "SRGB".indexOf(c))];
+        for (let p = 0; p < 4; p++) { const v = r.cells[12 * p + 3 * w + q] / 255, t = who[p] === w ? on : off; t[0] += near; t[1] += near * v; t[2] += near * v * v; }
+      }
+      const a = on[1] / on[0], b = off[1] / off[0], spread = (on[2] + off[2] - on[1] * a - off[1] * b) / (on[0] + off[0]);
+      W.push([Math.max(0, a - b) / Math.max(spread, 0.004), (a + b) / 2]);
+    }
+    return W;
+  }
+  /* -> [{ order, p }], the most likely first, from what was heard and what was learned */
+  function decide(cells, clear, records) {
+    const W = weights(records, clear), v = (p, w) => [0, 1, 2].reduce((t, q) => { const [g, m] = W[3 * w + q]; return t + g * (cells[12 * p + 3 * w + q] / 255 - m); }, 0);
+    const s = ORDERS.map((o, i) => WHO[i].reduce((t, w, k) => t + v(k + 1, w), 0)), top = Math.max(...s), e = s.map((x) => Math.exp(x - top)), all = e.reduce((a, b) => a + b, 0);
+    return ORDERS.map((order, i) => ({ order, p: e[i] / all })).sort((a, b) => b.p - a.p);
+  }
+  /* Would the records have been read better with what the others teach? Each one is judged without itself. */
+  function check(records) {
+    let plain = 0, learned = 0;
+    records.forEach((r, i) => { plain += decide(r.cells, r.clear, [])[0].order === r.truth; learned += decide(r.cells, r.clear, records.filter((_, k) => k !== i))[0].order === r.truth; });
+    return { n: records.length, plain, learned, use: records.length >= 5 && learned >= plain };
+  }
+  return { ORDERS, SLOTS, SLOT_S, BURST_S, PERIOD_S, PLACE, SURE, GUESS, hz, slot, burst, Rx, decide, check };
+})();
+/* ===== RGB CORE END ===== */
+
+const S = { how: "", link: null, info: null, order: "", job: null, restUntil: 0, last: 0 };       /* how: "", "board", "speaker" */
+const RATE = 32000, BLOCK = 512, LEAD_S = 0.3;
+
+/* ---------- DuburiSender plays any sound it gets as music: 32 kHz, blocks of 512 samples ---------- */
+const store = { ready: false, room: 0, slots: 0, seq: 0, last: 0, asked: 0,
+  clear(on) { this.ready = false; this.asked++; this.last = performance.now(); S.link.send(on ? "music on" : "music"); },
+  begin(f) { if (f.rate !== "32000" || f.block !== "512" || --this.asked > 0) return; this.asked = 0; this.slots = this.room = +f.slots; this.ready = true; this.last = performance.now(); pump(); },
+  more(n) { if (!this.ready) return; this.last = performance.now(); this.room = Math.min(this.room + n, this.slots); pump(); },
+  get waiting() { return this.ready ? this.slots - this.room : 0; } };
+function frame(seq, s) {                                              /* FF B2 seq, the samples, Fletcher-16 */
+  const n = 2 * BLOCK, f = new Uint8Array(5 + n), v = new DataView(f.buffer); f[0] = 0xFF; f[1] = 0xB2; f[2] = seq & 255;
+  for (let i = 0; i < BLOCK; i++) v.setInt16(3 + 2 * i, s[i], true);
+  let a = 0, b = 0; for (let i = 2; i < 3 + n; i++) { a = (a + f[i]) % 255; b = (b + a) % 255; }
+  f[3 + n] = a; f[4 + n] = b; return f;
+}
+/* second t of the transmission -> the sample to play (rounds of 16.64 s, the second half is silence) */
+function sampleAt(j, i) { const k = i - j.lead, P = Math.round(RGB.PERIOD_S * RATE); if (k < 0 || k >= P * j.rounds) return 0; const q = k % P; return q < j.sound.length ? j.sound[q] : 0; }
+function pump() {
+  const j = S.job; if (!j || !store.ready) return;
+  const end = j.lead + Math.round(((j.rounds - 1) * RGB.PERIOD_S + RGB.BURST_S) * RATE) + BLOCK;
+  while (store.room > 0 && j.sent < end) {
+    const s = new Int16Array(BLOCK); for (let i = 0; i < BLOCK; i++) s[i] = Math.round(32767 * sampleAt(j, j.sent + i));
+    j.sent += BLOCK; store.room--; S.link.sendBytes(frame(store.seq++, s));
+  }
+  if (j.sent >= end && !store.waiting) finish("Done. Look at the receiver.", "good");
+}
+
+/* ---------- sending ---------- */
+function start() {
+  if (S.job || !S.how || S.order.length < 3) return;
+  const times = +$("times").value, wait = Math.max(LEAD_S, (S.restUntil - performance.now()) / 1000), j = S.job = { order: S.order, rounds: times || 200, endless: !times, t0: performance.now(), sent: 0 };
+  $("error").hidden = true; drawTime();
+  if (S.how === "board") { j.lead = Math.round(wait * RATE); j.sound = RGB.burst(S.order, RATE); store.clear(true); }
+  else {
+    const c = S.ctx, x = RGB.burst(S.order, c.sampleRate); j.buffer = c.createBuffer(1, x.length, c.sampleRate); j.buffer.copyToChannel(x.map((v) => 0.6 * v), 0);
+    j.at = c.currentTime + wait; j.nodes = []; j.next = 0; c.resume();       /* the rounds are lined up a little ahead, see tick() */
+  }
+  j.timer = setInterval(tick, 100); tick(); show();
+}
+/* seconds since the first round began (negative: not yet) */
+function now(j) { return S.how === "board" ? (j.sent - store.waiting * BLOCK - j.lead) / RATE : S.ctx.currentTime - j.at; }
+function tick() {
+  const j = S.job; if (!j) return;
+  if (S.how === "speaker") {
+    while (j.next < j.rounds && j.at + j.next * RGB.PERIOD_S < S.ctx.currentTime + 20) { const n = S.ctx.createBufferSource(); n.buffer = j.buffer; n.connect(S.ctx.destination); n.start(j.at + j.next * RGB.PERIOD_S); j.nodes.push(n); j.next++; }
+    if (now(j) > (j.rounds - 1) * RGB.PERIOD_S + RGB.BURST_S + 0.1) { finish("Done. Look at the receiver.", "good"); return; }
+  } else if (performance.now() - store.last > 2000) { store.asked = 0; finish("The board stopped taking the sound. Check the USB cable and send again.", "bad"); return; }
+  const t = now(j), round = Math.floor(t / RGB.PERIOD_S), in_ = t - round * RGB.PERIOD_S, slot = Math.floor(in_ / RGB.SLOT_S), playing = t >= 0 && slot < RGB.SLOTS;
+  if (playing) { const [who, place] = RGB.slot(j.order, slot); $("hz").textContent = RGB.hz(who, place) + " Hz"; } else $("hz").textContent = "resting";
+  say(t < 0 ? "Getting ready…" : playing ? `Playing ${j.order}, round ${round + 1}${j.endless ? "" : " of " + j.rounds}` : `The exciter rests, then round ${round + 2}${j.endless ? "" : " of " + j.rounds}`, "");
+  const total = (j.rounds - 1) * RGB.PERIOD_S + RGB.BURST_S; $("left").textContent = j.endless ? "until you press Stop" : `${Math.max(0, Math.ceil(total - Math.max(0, t)))} s left`;
+  [...$("time").children].forEach((d, k) => { const r = j.endless ? 0 : round; d.classList.toggle("on", k <= r && t >= 0); [...d.children].forEach((e, p) => e.classList.toggle("now", playing && k === r && p === Math.floor(slot / 13))); });
+}
+function finish(text, cls) {
+  const j = S.job; if (!j) return; clearInterval(j.timer); S.job = null;
+  if (S.how === "board" && S.link) store.clear(); if (j.nodes) j.nodes.forEach((n) => { try { n.stop(); } catch (_) { /* over */ } });
+  S.restUntil = Math.max(S.restUntil, performance.now() + (RGB.BURST_S + 1.5) * 1000);   /* rest; and never exactly in the rhythm of the last message */
+  $("hz").textContent = "— Hz"; $("left").textContent = ""; document.querySelectorAll("#time .now").forEach((e) => e.classList.remove("now")); S.said = true; say(text, cls); show();
+}
+function say(t, cls) { $("state").textContent = t; $("state").className = cls || "hint"; }
+
+/* ---------- the page ---------- */
+function drawTime() { const n = +$("times").value || 1; $("time").replaceChildren(...Array.from({ length: n }, () => { const d = document.createElement("div"); for (const c of "S" + (S.order + "   ").slice(0, 3)) { const i = document.createElement("i"); i.textContent = c === "S" ? "START" : c; i.className = c.trim(); d.append(i); } return d; })); }
+function show() {
+  const boxes = document.querySelectorAll(".slotbox"); boxes.forEach((e, i) => { e.textContent = S.order[i] || "?"; e.className = "slotbox " + (S.order[i] || ""); });
+  for (const e of document.querySelectorAll("#letters [data-l]")) e.disabled = !!S.job || S.order.includes(e.dataset.l);
+  for (const e of $("quick").children) { e.classList.toggle("on", e.textContent === S.order); e.disabled = !!S.job; }
+  $("clear").disabled = !!S.job; $("times").disabled = !!S.job; $("send").disabled = !!S.job || !S.how || S.order.length < 3; $("stop").disabled = !S.job;
+  $("connect").hidden = $("speaker").hidden = !!S.how; $("disconnect").hidden = !S.how; $("connect").disabled = !("serial" in navigator);
+  $("pill").className = "pill" + (S.how === "board" ? " on" : S.how ? " audio" : ""); $("pill").textContent = S.how === "board" ? "Connected · node " + S.info.node : S.how ? "This computer's speaker" : "Not connected";
+  if (!S.job && !S.said) say(!S.how ? "Connect the board first." : S.order.length < 3 ? "Choose the order." : "Ready. Press Send.", "hint");
+  if (!S.job) drawTime();
+}
+function pick(o) { if (S.job) return; S.order = o.length === 2 ? o + [..."RGB"].find((c) => !o.includes(c)) : o; S.said = false; show(); }
+for (const o of RGB.ORDERS) { const b = document.createElement("button"); b.className = "btn"; b.textContent = o; b.onclick = () => pick(o); $("quick").append(b); }
+for (const e of document.querySelectorAll("#letters [data-l]")) e.onclick = () => pick((S.order.length >= 3 ? "" : S.order) + e.dataset.l);
+$("clear").onclick = () => pick(""); $("times").onchange = drawTime; $("send").onclick = start; $("stop").onclick = () => finish("Stopped.", "bad");
+$("tones").innerHTML = "<tr><th></th><th>low</th><th>middle</th><th>high</th></tr>" + ["START", "R", "G", "B"].map((n, w) => `<tr><td><span class="dot ${n[0]}"></span><b>${n}</b></td>${[0, 1, 2].map((p) => `<td>${RGB.hz(w, p)} Hz</td>`).join("")}</tr>`).join("");
+function fail(html) { $("error").innerHTML = html; $("error").hidden = !html; }
+
+function onLine(line) {
+  const f = Object.fromEntries([...line.matchAll(/([a-z_0-9]+)=(\S+)/g)].map((m) => [m[1], m[2]]));
+  if (line.startsWith("INFO")) S.info = f; else if (line.startsWith("MUSIC")) store.begin(f);
+}
+$("connect").onclick = async () => {
+  fail(""); S.info = null; $("connect").disabled = true; $("connect").textContent = "Looking for the board…";
+  const link = new SerialLink(onLine, (why) => { S.how = ""; S.link = null; finish("The board is gone.", "bad"); fail("<b>Board disconnected.</b> " + why); show(); }, { bauds: [921600, 115200], onMore: (n) => store.more(n) });
+  try {
+    await link.connect(); for (let i = 0; i < 30 && !S.info; i++) { link.send("info"); await sleep(100); }
+    if (!S.info || S.info.music !== "1") { await link.disconnect(); fail("<b>This board cannot send RGB.</b> Upload firmware/DuburiSender to it (the receiver's firmware is another one)."); }
+    else { S.link = link; S.how = "board"; store.asked = 0; store.ready = false; }
+  } catch (e) { if (!e || e.name !== "NotFoundError") fail("<b>Could not open the board.</b> Close the Arduino Serial Monitor and other pages that use it, then try again. (" + (e && e.message) + ")"); }
+  $("connect").textContent = "Connect board"; show();
+};
+$("speaker").onclick = async () => { fail(""); S.ctx = new AudioContext(); await S.ctx.resume(); S.how = "speaker"; show(); };
+$("disconnect").onclick = async () => { finish("Stopped.", "bad"); const l = S.link; S.how = ""; S.link = null; S.said = false; if (l) { await sleep(50); await l.disconnect(); } if (S.ctx) { S.ctx.close(); S.ctx = null; } show(); };
+show();
+</script>
+</body>
+</html>

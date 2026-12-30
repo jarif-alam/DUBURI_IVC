@@ -1,7 +1,7 @@
 CORE = ../firmware/DuburiModem/am_core.c
 CFLAGS = -O2 -std=c99 -Wall -Wextra -Wdouble-promotion -Wfloat-conversion
 
-all: test_core test_text test_sender sender_on_pc ../sim/libamcore.so ../sim/libamcore_notrack.so
+all: test_core test_text test_sender sender_on_pc rgb_tool ../sim/libamcore.so ../sim/libamcore_notrack.so
 
 test_core: test_core.c $(CORE) ../firmware/DuburiModem/am_core.h
 	$(CC) $(CFLAGS) -o $@ test_core.c $(CORE) -lm
@@ -24,6 +24,9 @@ test_sender: test_sender.cpp $(SENDER) $(TEXT) $(CORE)
 sender_on_pc: sender_on_pc.cpp $(SENDER)
 	$(CXX) $(CXXFLAGS) -o $@ sender_on_pc.cpp -lpthread
 
+rgb_tool: rgb_tool.c ../firmware/DuburiModem/rgb_core.c ../firmware/DuburiModem/rgb_core.h
+	$(CC) $(CFLAGS) -o $@ rgb_tool.c ../firmware/DuburiModem/rgb_core.c -lm
+
 ../sim/libamcore.so: $(CORE) ../firmware/DuburiModem/am_core.h
 	$(CC) $(CFLAGS) -DAM_SIM -shared -fPIC -o $@ $(CORE) -lm
 
@@ -31,4 +34,4 @@ sender_on_pc: sender_on_pc.cpp $(SENDER)
 	$(CC) $(CFLAGS) -DAM_SIM -DAM_TRACK_ENABLE=0 -shared -fPIC -o $@ $(CORE) -lm
 
 clean:
-	rm -f test_core test_text test_sender sender_on_pc ../sim/libamcore*.so
+	rm -f test_core test_text test_sender sender_on_pc rgb_tool ../sim/libamcore*.so

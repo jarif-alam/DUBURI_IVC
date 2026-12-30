@@ -23,6 +23,8 @@
  *   spectrum [on|off]  channel test, receiver side: SNR per test frequency
  *   tone F MS      play F Hz for MS milliseconds
  *   scope [on|off] print per-tone levels every 0.25 s
+ *   rgb [on|off]   the same for the 12 long-range tones. Messages of R, G and B are always received and
+ *                  printed as "RGB order=..." (sent by pc/sender_RGB.html)
  *   stats          counters, ADC level and measured sample rate
  * Every line the board prints is described in docs/SERIAL_PROTOCOL.md.
  */
@@ -31,6 +33,7 @@
 #include "config.h"
 #include "am_core.h"
 #include "am_text.h"
+#include "rgb_core.h"
 #include "esp_adc/adc_continuous.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -42,7 +45,7 @@
 #error "Install Arduino-ESP32 core 3.x (Tools > Board > Boards Manager > esp32 by Espressif)"
 #endif
 
-#define FW_VERSION "2.2"
+#define FW_VERSION "2.3"
 
 /* Command numbers (you can add your own: 10..255 are free) */
 enum {
@@ -94,6 +97,9 @@ static int parseMode(const char *name) {
 /* Receiver task (core 0): ADC DMA -> modem core -> queue                     */
 /* ------------------------------------------------------------------------ */
 static am_rx_t g_rx;                       /* ~45 kB, keep it off the stack */
+static rgb_rx_t g_rgb;                     /* long-range R G B (rgb_core.h), listens all the time, in every mode; 37 kB */
+static QueueHandle_t g_rgb_queue;
+static bool g_rgb_bars = false;
 static SemaphoreHandle_t g_rx_lock;
 static QueueHandle_t g_pkt_queue;
 static adc_continuous_handle_t g_adc;
@@ -180,6 +186,9 @@ static void rxTask(void *) {
     am_rx_process(&g_rx, smp, n);
     am_rx_result_t res;
     while (am_rx_pop(&g_rx, &res)) xQueueSend(g_pkt_queue, &res, 0);
+    rgb_rx_process(&g_rgb, smp, n);
+    rgb_result_t rgb;
+    if (rgb_rx_pop(&g_rgb, &rgb)) xQueueSend(g_rgb_queue, &rgb, 0);
     xSemaphoreGive(g_rx_lock);
     int64_t done = esp_timer_get_time();
     busy_us += done - now;
@@ -201,6 +210,7 @@ static void rxTask(void *) {
         g_fs_measured = (float)fs;
         xSemaphoreTake(g_rx_lock, portMAX_DELAY);
         if (fabsf(g_rx.fs - (float)fs) > 0.0002f * (float)fs) am_rx_set_fs(&g_rx, (float)fs);
+        if (fabsf(g_rgb.fs - (float)fs) > 0.00005f * (float)fs) rgb_rx_set_fs(&g_rgb, (float)fs);
         xSemaphoreGive(g_rx_lock);
       }
     }
@@ -510,7 +520,7 @@ static void sendCommand(int dst, uint8_t cmd, uint8_t arg) {
 /* ------------------------------------------------------------------------ */
 static void printInfo() {
   const am_mode_info_t *mi = am_mode_info(g_mode);
-  Serial.printf("INFO node=%d peer=%d fw=%s mode=%s text_max=%d slot_ms=%lu pkt_ms=%lu duty=%.2f burst_s=%.1f f0=%ld df=%ld\n",
+  Serial.printf("INFO node=%d peer=%d fw=%s mode=%s text_max=%d slot_ms=%lu pkt_ms=%lu duty=%.2f burst_s=%.1f f0=%ld df=%ld rgb=1\n",
                 NODE_ID, PEER_ID, FW_VERSION, mi->name, AM_TEXT_MAX,
                 (unsigned long)lrintf(slotS() * 1000.0f), (unsigned long)packetMs(), txDuty(), burstS(),
                 lrintf(mi->f0), lrintf(mi->df));
@@ -539,6 +549,26 @@ static void printScope() {
   Serial.print("SCOPE");
   for (int i = 0; i < AM_NTONES; i++) Serial.printf(" %d", (int)lrintf(db[i]));
   Serial.printf("  rms=%.0f\n", g_lvl_rms);
+}
+
+/* A message of R, G and B arrived (or a guess). cells: for learning on the PC, see rgb_core.h */
+static void pollRgb() {
+  rgb_result_t r;
+  while (xQueueReceive(g_rgb_queue, &r, 0) == pdTRUE) {
+    Serial.printf("RGB order=%s sure=%d score=%.1f lead=%.1f clear=%.2f bursts=%d again=%d cells=", RGB_ORDER[r.order], r.sure, r.score, r.lead, r.clear, r.bursts, r.again);
+    for (int i = 0; i < 48; i++) Serial.printf(i ? ",%d" : "%d", r.cell[i / 12][i / 3 % 4][i % 3]);
+    Serial.println();
+  }
+  static uint32_t t_last = 0;
+  if (!g_rgb_bars || millis() - t_last < 250) return;
+  t_last = millis();
+  float db[RGB_TONES];
+  xSemaphoreTake(g_rx_lock, portMAX_DELAY);
+  rgb_rx_levels(&g_rgb, db);
+  xSemaphoreGive(g_rx_lock);
+  Serial.print("RGBBAR");
+  for (int i = 0; i < RGB_TONES; i++) Serial.printf(" %d", (int)lrintf(db[i]));
+  Serial.println();
 }
 
 static void playTest(const uint8_t *t, int count) {
@@ -680,7 +710,7 @@ static bool setMode(int mode) {
 static void printHelp() {
   Serial.println("Commands: msg <text> ; msghex <dst> <rep> <hex> ; ! ; mode air|water|low ; info ; "
                  "on|off|toggle|ping [id] ; send <cmd> <arg> [id] ; sweep ; tone <Hz> <ms> ; scope [on|off] ; "
-                 "probe ; spectrum [on|off] ; stats ; help");
+                 "probe ; spectrum [on|off] ; rgb [on|off] ; stats ; help");
 }
 
 /* Checks and sends a text message given as raw bytes. */
@@ -741,7 +771,8 @@ static void handleLine(char *line) {
     bool on = a1 ? !strcmp(a1, "on") : !g_spectrum;
     if (on) spectrumStart();
     else g_spectrum = false;
-  } else if (!strcmp(w, "stats")) printStats();
+  } else if (!strcmp(w, "rgb")) g_rgb_bars = a1 ? !strcmp(a1, "on") : !g_rgb_bars;
+  else if (!strcmp(w, "stats")) printStats();
   else printHelp();
 }
 
@@ -769,6 +800,8 @@ void setup() {
   g_pkt_queue = xQueueCreate(8, sizeof(am_rx_result_t));
   am_rx_init(&g_rx, AM_FS_NOMINAL);
   am_rx_set_mode(&g_rx, g_mode);
+  g_rgb_queue = xQueueCreate(4, sizeof(rgb_result_t));
+  rgb_rx_init(&g_rgb, AM_FS_NOMINAL);
   if (!startAdc()) {
     Serial.println("ERR ADC start failed");
     for (;;) delay(1000);
@@ -818,5 +851,6 @@ void loop() {
   pollSpectrum();
   pollEvents();
   pollPackets();
+  pollRgb();
   delay(2);
 }

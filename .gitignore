@@ -9,3 +9,4 @@ docs/_build_guide.html
 pc/test/vectors/
 sim/gazebo/out/
 sim/gazebo/pool.sdf
+tests/rgb_tool

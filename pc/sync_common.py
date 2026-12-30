@@ -2,7 +2,8 @@
 """Copy the COMMON CSS / COMMON JS blocks from sender.html into receiver.html,
 and put pc/amcore.js (the JavaScript modem) into both pages.
 
-phone_receiver.html gets only amcore.js. All pages must stay single self-contained files, so the shared code is
+phone_receiver.html gets only amcore.js. sender_RGB.html and receiver_RGB.html get the CSS, the serial link and
+pc/rgb_core.js. All pages must stay single self-contained files, so the shared code is
 duplicated. Edit it in sender.html / amcore.js, then run:  python3 pc/sync_common.py
 """
 import os
@@ -53,7 +54,19 @@ def main():
     ppath = os.path.join(HERE, "phone_receiver.html")        # phone page: only the modem
     phone = put_amcore(open(ppath, encoding="utf-8").read(), core)   # read first, then write
     open(ppath, "w", encoding="utf-8").write(phone)
-    print("sender.html, receiver.html and phone_receiver.html updated")
+    rgb = open(os.path.join(HERE, "rgb_core.js"), encoding="utf-8").read()
+    rgb = rgb[rgb.index("/* ===== RGB CORE START"):rgb.index("if (typeof module")] + "/* ===== RGB CORE END ===== */"
+    a, b = block(src, *BLOCKS[0][:2])
+    css = "/* ===== COMMON CSS START =====" + src[src.index("*/", a) - 1:b]
+    a, b = src.index("/* ---------- Real board over Web Serial"), src.index("/* ---------- Pretend board for Demo mode")
+    serial = "/* ===== SERIAL LINK START ===== */\n" + src[a:b] + "/* ===== SERIAL LINK END ===== */"
+    for name in ("sender_RGB.html", "receiver_RGB.html"):
+        page = open(os.path.join(HERE, name), encoding="utf-8").read()
+        for what, new in (("COMMON CSS", css), ("SERIAL LINK", serial), ("RGB CORE", rgb)):
+            a, b = block(page, f"/* ===== {what} START", f"/* ===== {what} END ===== */")
+            page = page[:a] + new + page[b:]
+        open(os.path.join(HERE, name), "w", encoding="utf-8").write(page)
+    print("sender.html, receiver.html, phone_receiver.html, sender_RGB.html and receiver_RGB.html updated")
 
 
 if __name__ == "__main__":
