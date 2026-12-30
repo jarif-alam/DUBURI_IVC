@@ -9,7 +9,7 @@
  * Needs : no extra libraries.
  *
  * Same firmware on every board; set NODE_ID / PEER_ID in config.h.
- * Use it from the web pages in pc/ (sender.html, receiver.html) or from the
+ * Use it with pc/receiver_RGB.html, pc/rgb_receiver.py or from the
  * Arduino Serial Monitor (115200 baud, "Newline"):
  *   msg <text>     send a text message (UTF-8, up to 64 bytes) to PEER_ID
  *   msghex D R H   send hex bytes H to node D, every packet R times (web pages)

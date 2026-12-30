@@ -7,8 +7,8 @@
 #define DUBURI_CONFIG_H
 
 /* ---- Who am I ---------------------------------------------------------- */
-#define NODE_ID          1    /* 1..14, different on every board              */
-#define PEER_ID          2    /* default destination for messages/commands    */
+#define NODE_ID          2    /* 1..14, different on every board              */
+#define PEER_ID          1    /* default destination for messages/commands    */
 
 /* ---- Medium: AIR, WATER or LOW -----------------------------------------
  * AM_MODE_AIR   : speaker + MAX9814 mic module, through a room.

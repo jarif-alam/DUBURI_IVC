@@ -2,7 +2,7 @@
 
 পানির নিচের sender-এর exciter রাখার বাক্স। **একটা mug আর একটা ঘুরিয়ে লাগানো ঢাকনা**, দুটোই PETG। Screw নেই, O-ring নেই। পানি আটকায় পুরনো tyre tube কেটে বানানো একটা rubber ring।
 
-**এখনো print করে পানিতে পরীক্ষা করা হয়নি।** মাপ, জোড়া আর শক্তি হিসাব করে দেখা (`mug.py`)। Exciter লাগানোর আগে অবশ্যই leak test করো।
+**এখনো print করে পানিতে পরীক্ষা করা হয়নি।** মাপ, জোড়া আর শক্তি হিসাব করে দেখা। Exciter লাগানোর আগে অবশ্যই leak test করো।
 
 | কেটে দেখানো | খুলে দেখানো |
 |---|---|
@@ -22,10 +22,6 @@
 | [`mug/stl/01_mug.stl`](mug/stl/01_mug.stl) | Mug |
 | [`mug/stl/04_gasket_template.stl`](mug/stl/04_gasket_template.stl) | এটা বসিয়ে দাগ দিয়ে rubber কাটো; পরে শিরিষ কাগজ লাগিয়ে ঢাকনার খাঁজ সমান করো |
 | [`mug/step/`](mug/step/) | আলাদা part, CAD-এ বদলাতে চাইলে |
-| [`mug.py`](mug.py) | সব মাপ এক জায়গায়। বদলে চালালে নতুন file হয় |
-| [`vibration_sim.py`](vibration_sim.py) | পানিতে বাক্স কীভাবে কাঁপে, তার simulation (আকার তুলনার জন্য) |
-| [`sound_sim.py`](sound_sim.py), [`sound/`](sound/) | Exciter সহ পুরো mug-এর শব্দ, পানির নিচে (নিচে দেখো) |
-| [`acrylic/`](acrylic/README.md) | বিকল্প: acrylic জানালা + 6টা rod |
 
 ## মাপ আর tolerance
 
@@ -60,30 +56,6 @@
 
 **পুরো body কি কাঁপে?** হ্যাঁ। Simulation-এ body কাঁপে মুখের প্রায় অর্ধেক গতিতে। Body একদম স্থির রাখতে পারলে সামনে ~2 dB বেশি শব্দ যেত। Simulation-এ exciter-কে সমান জোরের ধাক্কা ধরা হয়েছে, আসল মাপ না। তাই এটা এক design-এর সাথে আরেকটার তুলনার জন্য, আসল শব্দের পরিমাণ না।
 
-## পানির নিচে শব্দ কেমন আসে (simulation)
-
-![Waves](sound/waves.gif)
-
-![Level](sound/sound_level.png)
-
-Amp থেকে receiver পর্যন্ত পুরোটা হিসাব করা: 15 W → exciter → mug → 25×25×8 m পুলের echo → CCTV mic → firmware-এর নিজের receiver code। Exciter হিসেবে ধরা আছে [Dayton DAEX25FHE-4](https://soundimports.eu/en/dayton-audio-daex25fhe-4.html) (25 W, 4 Ω, 50.5 mm), কারণ আমাদেরটার datasheet নেই। **এটা হিসাব, পানিতে মাপা না।**
-
-| শোনো ("HELLO") | WATER | LOW |
-|---|---|---|
-| Amp থেকে যা বের হয় | [mp3](sound/WATER_1_from_amp.mp3) | [mp3](sound/LOW_1_from_amp.mp3) |
-| পানিতে, সামনে 1 m দূরে | [mp3](sound/WATER_2_water_1m.mp3) | [mp3](sound/LOW_2_water_1m.mp3) |
-| পুলে 10 m দূরে, echo সহ | [mp3](sound/WATER_3_pool_10m.mp3) | [mp3](sound/LOW_3_pool_10m.mp3) |
-| একই, পাশে thruster চলছে | [mp3](sound/WATER_4_pool_10m_thrusters.mp3) | [mp3](sound/LOW_4_pool_10m_thrusters.mp3) |
-
-সব file-এর volume সমান করা, তাই কোনটা কত জোরে সেটা শুনে বোঝা যাবে না। সংখ্যা আছে [`sound/results.txt`](sound/results.txt)-এ।
-
-- সামনে 1 m-এ গড়ে **149–155 dB re 1 µPa** (পানির dB, বাতাসের dB-র সাথে মেলানো যায় না)।
-- PETG কত শক্ত, coil কত জোরালো, এসব এলোমেলো বদলে 16টা mug দেখা হয়েছে। 5–30 m দূরে, যেকোনো দিকে ঘোরানো, একবার পাঠানো packet: 15 W-এ **LOW 96-এর মধ্যে 96**, WATER 96-এর মধ্যে 94। Firmware প্রতিটা packet দুইবার পাঠায়।
-- **LOW বেশি নির্ভরযোগ্য।** WATER-এর 8 kHz-এর উপরের কিছু tone কোনো কোনো mug-এ খুব দুর্বল।
-- 15 W-এর বদলে 1.5 W দিলেও প্রায় সব packet আসে, তাই volume কমিয়ে শুরু করো। Exciter কম গরম হবে।
-
-**যা জানা নেই:** আসল exciter-এর জোর, mic পানির নিচে কতটা শোনে, আঠা কেমন লাগল। Exciter-এর মাপ পেলে `sound_sim.py`-এর `RE ... MMAG` বদলে আবার চালাও (~4 মিনিট)।
-
 ## কী লাগবে
 
 | জিনিস | পরিমাণ |
@@ -104,7 +76,7 @@ Amp থেকে receiver পর্যন্ত পুরোটা হিসা�
 - Fan কম (30–50%), nozzle temperature filament-এর উপরের দিকে
 - Filament শুকনো রাখো, ভেজা PETG-তে ছোট ছিদ্র হয়
 
-**ক্রম:** test ring → ঢাকনা → দুটো ঘুরিয়ে মেলাও → তারপর mug। আটকে গেলে `mug.py`-এ `CLR_R` আর `CLR_A` 0.1 করে বাড়াও।
+**ক্রম:** test ring → ঢাকনা → দুটো ঘুরিয়ে মেলাও → তারপর mug। আটকে গেলে CAD-এ STEP file খুলে প্যাঁচের ফাঁক 0.1 mm করে বাড়াও।
 
 ## বানানো
 
@@ -126,24 +98,6 @@ Amp থেকে receiver পর্যন্ত পুরোটা হিসা�
 
 Mug ভেজা হাতে পিছলালে tube-এর আরেকটা টুকরা পেঁচিয়ে ধরো।
 
-**গরম:** exciter-এর পা PETG-তে লেগে থাকে, আর PETG ~75 °C-এ নরম হয়। Firmware-এর WATER heat guard (50%) বন্ধ কোরো না।
+**গরম:** exciter-এর পা PETG-তে লেগে থাকে, আর PETG ~75 °C-এ নরম হয়। Sender page প্রতিবার বাজানোর পর সমান সময় বিশ্রাম দেয়, সেটা কমিও না।
 
-**Exciter হাতে পেলে মাপো:** পা 34 mm আর মোট উচ্চতা 38 mm পর্যন্ত ধরা আছে। না মিললে `mug.py`-এর `RIM_ID` বা `DEPTH` বদলাও।
-
-## মাপ বদলানো
-
-```bash
-pip install cadquery matplotlib scikit-fem
-```
-
-```bash
-python3 hardware/housing/mug.py
-```
-
-```bash
-python3 hardware/housing/render.py
-```
-
-```bash
-python3 hardware/housing/sound_sim.py
-```
+**Exciter হাতে পেলে মাপো:** পা 34 mm আর মোট উচ্চতা 38 mm পর্যন্ত ধরা আছে। না মিললে CAD-এ STEP file-এ বেড়ার ব্যাস বা ভেতরের গভীরতা বদলাও।

@@ -3,10 +3,10 @@
  * DuburiSender running on this PC, built by `make -C tests`) and gives the page a navigator.serial
  * whose cable leads to it, at the true speed of 921600 baud.
  *   const b = await board({ MODE: 0 });  await page.addInitScript(...b.serial);  ...  b.stop();
- *   b.hear() = the sound so far, b.read("decode", "water") = what the receiving board makes of it,
+ *   b.hear() = the sound so far,
  *   b.now() = how long it is so far, b.lose(n) drops the next n bytes on their way to the board
  */
-const http = require("http"), path = require("path"), fs = require("fs"), os = require("os"), { spawn, spawnSync } = require("child_process");
+const http = require("http"), path = require("path"), fs = require("fs"), os = require("os"), { spawn } = require("child_process");
 const TESTS = path.resolve(__dirname, "..", "..", "tests");
 const SERIAL = (url) => {
   const st = window.usb = { opened: [], open: false, written: 0 };
@@ -48,8 +48,7 @@ async function board(env = {}) {
     for (let i = 0; i < n; i++) { let v = 0; for (let k = 0; k < 48; k++) v += d[16 * i + k] * w[k]; y[i] = v; }
     return y;
   };
-  const read = (...a) => String(spawnSync(path.join(TESTS, "test_sender"), a, { input: fs.readFileSync(dac), maxBuffer: 1e8 }).stdout);
-  return { dac, read, hear, serial: [SERIAL, "http://127.0.0.1:" + server.address().port], lose: (n) => { lose = n; }, now: () => Math.floor((fs.statSync(dac).size - 48) / 16),
+  return { dac, hear, serial: [SERIAL, "http://127.0.0.1:" + server.address().port], lose: (n) => { lose = n; }, now: () => Math.floor((fs.statSync(dac).size - 48) / 16),
     stop() { clearInterval(wire); server.closeAllConnections(); server.close(); esp.kill(); fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 /* Runs the parts of a test at the same time, each in a process of its own: working out a recording

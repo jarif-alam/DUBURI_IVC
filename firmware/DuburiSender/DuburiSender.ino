@@ -5,10 +5,10 @@
  *   2. Music: the sound of a YouTube tab, or songs from the PC, over the USB cable.
  * Both leave D25 as the same small, smooth signal, so the whole circuit is
  *
- *   PC (pc/sender.html) --USB--> ESP32 D25 --> XH-M542 IN+ --> exciter
+ *   PC (pc/sender_RGB.html) --USB--> ESP32 D25 --> XH-M542 IN+ --> exciter
  *                                ESP32 GND --> XH-M542 IN-
  *
- * No resistors, no capacitors, no breadboard. Picture: docs/wiring/tx_esp_only_wiring.png
+ * No resistors, no capacitors, no breadboard. Picture: docs/wiring_sender.png
  * Loudness is set with the VOL knob on the amplifier: start at zero, stay below where it crackles.
  *
  * Board: "ESP32 Dev Module" (Arduino-ESP32 core 3.x). It must be a classic ESP32: S2 has its DAC

@@ -1,148 +1,11 @@
-# DUBURI modem: USB serial protocol (PC ⇄ ESP32)
+# What goes over the USB cables
 
-115200 baud (`DuburiModem`) or 921600 baud (`DuburiSender`, see the last section), 8N1. Every line ends with `\n` (`\r` is ignored). The same firmware
-runs on every board, so the sender page and the receiver page talk the same
-protocol. Lines the PC does not understand must be ignored (the firmware also
-prints human-readable text).
+8N1, every line ends with `\n`. Lines a program does not know must be ignored.
 
-## Commands (PC → board)
+## Sender: DuburiSender, 921600 baud
 
-| Line | What it does |
-|---|---|
-| `info` | Board answers with one `INFO` line. |
-| `msg <text>` | Send the rest of the line (raw UTF-8 bytes) as a text message to `PEER_ID`. |
-| `msghex <dst> <repeats> <hex>` | Send bytes given as hex (`48656C6C6F`) to node `dst` (1..15, 15 = all), each packet sent `repeats` times (1..3). This is what the web pages use. |
-| `!` | Abort a text message that is being sent (checked between packets). |
-| `mode air` / `mode water` / `mode low` | Switch the mode. Saved in flash. Board answers with `INFO`. Both boards must use the same mode. WATER: 3000–8750 Hz, 20 ms slots. AIR: 3000–8750 Hz, 40 ms slots. LOW: 1500–4375 Hz (125 Hz apart), 40 ms slots, for microphones/hydrophones that hear high notes badly (air or water). |
-| `scope on` / `scope off` / `scope` | Start / stop / toggle `SCOPE` lines every 0.25 s. |
-| `stats` | Board answers with `STATS`, `ADC`, `LEVEL` lines. |
-| `on [id]`, `off [id]`, `toggle [id]`, `ping [id]`, `send C A [id]` | Old ROV commands (LED etc.). They wait for an ACK, so they need a speaker *and* a hydrophone on both boards. |
-| `probe` | Channel test, sender side: plays 500, 1000, … 9500 Hz (19 tones), each 300 ms with 150 ms silence, printing `PROBE f=<Hz>` before each and `PROBEDONE n=19` at the end. `!` stops it (`PROBEABORT`). Obeys the heat guard. |
-| `spectrum on` / `spectrum off` / `spectrum` | Channel test, receiver side: while on, prints `SPECTRUM` every 250 ms. Turning it on starts a fresh noise floor. |
-| `sweep`, `tone <Hz> <ms>`, `help` | Test tools (`sweep` plays the current mode's 24 tones). |
-
-`msg` sends every text packet twice by default (`WATER_/AIR_/LOW_TEXT_REPEATS` in
-`config.h`); `msghex` carries its own repeat count (the pages default to 2).
-
-Text limits: 1..64 bytes, no byte `0x00`. Bangla letters are 3 bytes each in UTF-8,
-so 64 bytes is about 21 Bangla letters or 64 English letters.
-
-## Lines from the board (board → PC)
-
-Fields are `key=value`, separated by single spaces. `text=` is always the last field
-and runs to the end of the line.
-
-### Always
-```
-INFO node=1 peer=2 fw=2.0 mode=air text_max=64 slot_ms=40 pkt_ms=2560 duty=0.75 burst_s=10.0
-ERR <human readable reason>
-HEAT-GUARD wait 1234 ms
-```
-`INFO` is also printed once after boot and after every `mode` command.
-
-| mode | slot | one packet | gap between text packets | heat guard (duty / burst) |
-|---|---|---|---|---|
-| `air` | 40 ms (32 ms window) | 2.56 s | 0.40 s | 75 % / 10 s |
-| `water` | 20 ms (16 ms window) | 1.28 s | 0.40 s | 50 % / 6 s |
-
-Heat guard: a bucket fills by (1 − duty) per second of sound and empties by duty per
-second of silence; a packet may start when bucket + pkt·(1 − duty) ≤ burst·(1 − duty),
-otherwise the board prints `HEAT-GUARD wait … ms` and waits.
-
-### While sending a text message
-```
-TXMSG dst=2 len=11 n=6 rep=1
-TXPKT i=1 n=6 try=1 seq=3 flags=A data=4865 tones=0,14,6,22,9,17,4,21,5,11,...
-TXDONE n=6 ms=15360
-TXABORT i=3 n=6
-```
-* `TXPKT` is printed just before the packet starts playing. `i` is 1-based, `try`
-  counts repeats (1..rep). `data` is the 1 or 2 payload bytes in hex. `tones` are
-  the 64 tone indexes (0..23, tone k = 3000 + 250·k Hz), one per slot (`slot_ms`): the
-  first 10 are the preamble, the other 54 carry the coded bits.
-* After `TXDONE` or `TXABORT` the board accepts commands again. Anything sent to
-  the board while a message is going out is ignored, except `!`.
-
-### While receiving
-```
-DET n=12
-CRCFAIL n=3
-TXT src=1 dst=2 seq=3 first=1 last=0 data=4865 q=12.3
-REPEAT src=1 seq=3 (dropped)
-MSG src=1 dst=2 ok=1 lost=0 len=11 q=12.3 hex=48656C6C6F20776F726C64 text=Hello world
-RX src=2 dst=1 seq=3 cmd=1 arg=0 flags=8 q=18.5dB
-ACK src=2 seq=3 cmd=1 state=1 q=18.5dB
-SCOPE 3 5 0 -1 ... (24 numbers, dB above each tone's noise floor)  rms=40
-STATS node=1 preambles=12 ok=10 crc_fail=2 last_q=12.3dB timing_adj=0.4
-ADC fs_measured=50612.3 fs_used=50612.0 overflows=0 clipped=0 rx_cpu=31% peak=34% (want overflows=0, rx_cpu<70%)
-LEVEL mean=1650 rms=42.0 min=1400 max=1900 (want rms 20..300, min>100, max<3900)
-```
-* `DET`: a preamble was heard, a packet is coming (its data part lasts 54 slots:
-  2.16 s in AIR, 1.08 s in WATER).
-  `n` is the running count of preambles.
-* `CRCFAIL`: a packet arrived but was damaged; `n` is the running count.
-* `ADC ... rx_cpu`: share of ESP32 core 0 the receiver used over the last ~2 s
-  (`peak` = highest since power-on). `overflows` counts ADC samples lost because
-  the receiver fell behind; it must stay 0. Older firmware prints no `rx_cpu`.
-* `TXT`: one text packet decoded correctly. `q` is link quality in dB
-  (≥ 10 good, 7–10 OK, < 7 weak).
-* `REPEAT`: a packet the sender repeated (`rep` > 1) was dropped; adds no bytes.
-* `MSG`: a whole message is finished. A `MSG` that closes an older unfinished message
-  may come right before a `TXT … first=1` of the next message. `ok=1` means every packet arrived.
-  `lost` = number of packets known to be missing. In `hex`, a lost byte is `__`.
-  `q` is the average `q` of the packets that arrived. `text` is for humans
-  (Serial Monitor): lost bytes are `?`, control bytes are `.`. Pages should decode
-  `hex` as UTF-8 instead.
-
-## Text packet format (on the air)
-
-A text message is cut into packets of 2 bytes. Each packet is a normal 4-byte
-DUBURI frame (+ CRC-16, + convolutional code, 64 slots), with:
-
-| Field | Value |
-|---|---|
-| dst / src | destination / sender node (4 bits each) |
-| seq | running packet counter mod 16 (never reset, so repeats can be dropped) |
-| flags | `0x2` TEXT, `0x8` FIRST (first packet of a message), `0x1` LAST |
-| cmd, arg | the 2 data bytes; if the message length is odd, the LAST packet's 2nd byte is `0x00` padding |
-
-The receiver drops a packet whose `seq` equals the previous one from the same
-sender (a repeat), fills gaps in `seq` with lost bytes, and finishes the message at
-LAST, at a new FIRST, or after 22 s of silence (8 s before firmware 2.2, too short for long LOW messages).
-
-## Firmware 2.1 additions
-
-* `INFO` ends with the band of the mode: `... burst_s=8.0 f0=1500 df=125` (tone k = f0 + df·k).
-* `TXT`, `RX` and `ACK` end with ` comb=2` (or `comb=3`) when the packet was recovered by
-  **repeat combining**: two or three damaged copies of the same packet (sent with repeats)
-  were added up soft-bit by soft-bit and then decoded. Nothing is appended otherwise.
-* `STATS` ends with ` combined=<N>` (packets recovered that way since power-on).
-* `PROBE f=<Hz>`, `PROBEDONE n=19`, `PROBEABORT`: sender side of the channel test.
-* `SPECTRUM f0=500 df=500 db=12,3,0,...`: 19 integers, the SNR in dB (negative shown as 0)
-  of 500, 1000, … 9500 Hz above each frequency's own noise floor.
-
-### Channel test (which band does my receiver hear?)
-1. Receiver page → **Channel test → Start** (sends `spectrum on`).
-2. Sender page → **Channel test** (sends `probe`, ~9 s).
-3. The receiver keeps the best SNR per frequency and recommends a mode: in AIR it compares
-   the AIR band (3–8.75 kHz) with LOW (1.5–4.4 kHz), otherwise WATER with LOW. If both
-   average below 6 dB the sound is not getting through: check the transmitter's coupling
-   to the water, the microphone/hydrophone and the amplifier gain.
-4. Put **both** boards in the recommended mode.
-
-## DuburiSender (firmware 3.0: sender + music)
-
-`firmware/DuburiSender` speaks the same protocol, with these differences:
-
-* **921600 baud.** The sender page tries 921600 first, then 115200.
-* `INFO` ends with `rx=0 music=1`: it has no receiver, and it can play music.
-* It never waits for an ACK. `on`, `off`, `toggle`, `ping` and `send` go out twice and end with `SENT twice …`.
-* `scope` and `spectrum` answer `ERR this board only sends …`.
-* `!` stops at once, also in the middle of a packet. The next packet waits until a receiver that heard the
-  start has given up on it. While a message goes out, only `!`, `info` and `music` are obeyed.
-* `stats` answers `STATS node=1 audio_cpu=20% played=… dry=… bad=…` (`dry`: the music ran out, `bad`: blocks lost on the cable).
-
-### Music over the same cable
+`pc/sender_RGB.html` works out the sound of the message and sends it as "music"; the board only plays it.
+`info` answers one line that begins with `INFO` and ends with ` rx=0 music=1`.
 
 | Direction | Bytes | Meaning |
 |---|---|---|
@@ -154,12 +17,11 @@ LAST, at a new FIRST, or after 22 s of silence (8 s before firmware 2.2, too sho
 | board → PC | single byte `FB` | One block was lost on the way: send one more. |
 
 `FF`, `FA` and `FB` never occur in UTF-8 text, so blocks and these bytes may come between (even inside) lines.
-A message goes first: the music fades out, waits, and goes on after it.
 
-## R, G, B over long range (DuburiModem 2.3)
+## Receiver: DuburiModem, 115200 baud
 
-`pc/sender_RGB.html` plays it through DuburiSender as music (nothing new on that board). DuburiModem 2.3 listens for
-it all the time, in every mode; `INFO` ends with ` rgb=1`. How it works: `firmware/DuburiModem/rgb_core.h`.
+It listens for R, G, B all the time. `info` answers one line that begins with `INFO` and ends with ` rgb=1`.
+How the method works: `firmware/DuburiModem/rgb_core.h`.
 
 | Line | Meaning |
 |---|---|
@@ -167,8 +29,10 @@ it all the time, in every mode; `INFO` ends with ` rgb=1`. How it works: `firmwa
 | `RGBBAR <12 numbers>` | dB above the noise: START low, middle, high, then R, G and B the same way. |
 | `RGB order=GBR sure=1 score=9.1 lead=4.0 clear=0.33 bursts=2 again=1 cells=<48 numbers>` | A message. `sure=0`: only a guess. `clear`: 0..1. `bursts`: rounds added up. `again=1`: the same transmission as the line before, heard better. `cells`: share of the sound (0..255) for [START, 1st, 2nd, 3rd letter][START R G B][low, middle, high]. |
 
-### Why these frequencies
+## Why these frequencies
 * Fresh water swallows almost nothing at these distances: Francois and Garrison (1982) give about 0.002 dB per **km** at 3 kHz and 0.04 at 15 kHz. So in a pool the water does not choose the frequency; noise, speaker and microphone do.
 * Cheap speakers and microphones in covers worked best at 1-4 kHz: Chen, Chan and Gollakota, *Underwater Messaging Using Mobile Devices*, SIGCOMM 2022 (slow FSK beacons at 1.5-4 kHz reached 100 m); below 3 kHz in Jurdak et al., *Software Acoustic Modems for Short Range Mote-based Underwater Sensor Networks*, OCEANS 2006.
 * Two ROVs were loudest at 0.03-2.7 kHz and around 3.5-5 kHz (*A Minimal Metric for the Characterization of Acoustic Noise Emitted by Underwater Vehicles*, Sensors 2020, 20, 6644). The three places 2.8-3.3, 5.3-5.7 and 6.8-7.3 kHz avoid those bands.
 * Shallow water stops low tones (Forrest, Miller and Zagar, *Sound propagation in shallow water*, Bioacoustics 4, 1993); at 1 m depth everything below about 1 kHz (*Acoustic communication in terrestrial and aquatic vertebrates*, J. Exp. Biol. 220, 2017).
+
+Both firmwares also still know the commands of the earlier text modem (`help` lists them). RGB needs none of them.
